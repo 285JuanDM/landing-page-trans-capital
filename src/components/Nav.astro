@@ -1,6 +1,10 @@
 ---
 /**
- * Navegación principal: pastilla flotante y sticky.
+ * Navegación principal: una sola barra sticky.
+ *
+ * Arriba de la página es transparente y su contenido queda alineado con el de la página.
+ * Al hacer scroll (atributo `data-scrolled` en el header) se convierte en una barra
+ * blanca translúcida con desenfoque y sombra suave.
  * Desde 960px (breakpoint `nav`) muestra enlaces + CTA; por debajo, menú hamburguesa.
  */
 import { Icon } from "astro-icon/components";
@@ -12,14 +16,15 @@ import { mainNav } from "@/lib/navigation";
 const empresa = await getEmpresa();
 ---
 
-<header data-site-nav class="sticky top-0 z-30 bg-white/88 px-page py-4 backdrop-blur-nav">
+<header data-site-nav class="group/nav pointer-events-none sticky top-0 z-30 px-page pt-2">
   <div class="mx-auto max-w-site px-inset">
-    <div class="flex h-16 items-center justify-between gap-4 rounded-pill border border-line bg-white pr-2 pl-5.5 shadow-nav">
+    <!-- La barra sobresale 16px a cada lado: así el logo y el botón quedan alineados con el contenido. -->
+    <div class="pointer-events-auto -mx-4 flex h-14 items-center justify-between gap-4 rounded-thumb px-4 transition-[background-color,box-shadow] duration-200 group-data-[open]/nav:bg-white group-data-[open]/nav:shadow-bar group-data-[scrolled]/nav:bg-white/85 group-data-[scrolled]/nav:shadow-bar group-data-[scrolled]/nav:backdrop-blur-nav">
       <a href="/#inicio" aria-label={`${empresa.nombre}, ir al inicio`} class="flex items-center">
-        <img src={logo} alt="" width="208" height="30" class="block h-7.5 w-auto" />
+        <img src={logo} alt="" width="194" height="28" class="block h-7 w-auto" />
       </a>
 
-      <nav aria-label="Principal" class="hidden gap-8 text-sm font-medium nav:flex">
+      <nav aria-label="Principal" class="hidden gap-7 text-sm font-medium nav:flex">
         {mainNav.map((link) => (
           <a href={link.href} class="text-ink no-underline hover:text-action">
             {link.label}
@@ -39,7 +44,7 @@ const empresa = await getEmpresa();
         aria-controls="menu-movil"
         aria-expanded="false"
         aria-label="Abrir menú"
-        class="flex size-12 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink nav:hidden"
+        class="-mr-1 flex size-10 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink nav:hidden"
       >
         <Icon name="lucide:menu" size={20} aria-hidden="true" data-icon-open />
         <Icon name="lucide:x" size={20} aria-hidden="true" data-icon-close class="hidden" />
@@ -50,7 +55,7 @@ const empresa = await getEmpresa();
       id="menu-movil"
       aria-label="Menú móvil"
       hidden
-      class="mt-2 flex-col rounded-panel-sm border border-line bg-white px-5 pt-2 pb-5 text-17 font-medium [&:not([hidden])]:flex nav:hidden!"
+      class="pointer-events-auto -mx-4 mt-2 flex-col rounded-card border border-line bg-white px-5 pt-2 pb-5 text-17 font-medium shadow-float [&:not([hidden])]:flex nav:hidden!"
     >
       {mainNav.map((link, i) => (
         <a
@@ -64,7 +69,7 @@ const empresa = await getEmpresa();
           {link.label}
         </a>
       ))}
-      <Button href={empresa.links.whatsapp} block size="custom" class="mt-3 p-3.75">
+      <Button href={empresa.links.whatsapp} block size="custom" class="mt-3 p-3">
         Cotizar por WhatsApp
       </Button>
     </nav>
@@ -76,6 +81,27 @@ const empresa = await getEmpresa();
   const toggle = header?.querySelector<HTMLButtonElement>("[data-menu-toggle]");
   const menu = header?.querySelector<HTMLElement>("#menu-movil");
 
+  // Barra: fondo al hacer scroll.
+  if (header) {
+    let ticking = false;
+    const update = () => {
+      header.toggleAttribute("data-scrolled", window.scrollY > 8);
+      ticking = false;
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  }
+
+  // Menú móvil.
   if (header && toggle && menu) {
     const iconOpen = toggle.querySelector("[data-icon-open]");
     const iconClose = toggle.querySelector("[data-icon-close]");
@@ -83,6 +109,7 @@ const empresa = await getEmpresa();
 
     const setOpen = (open: boolean, { focusToggle = false } = {}) => {
       menu.hidden = !open;
+      header.toggleAttribute("data-open", open);
       toggle.setAttribute("aria-expanded", String(open));
       toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
       iconOpen?.classList.toggle("hidden", open);

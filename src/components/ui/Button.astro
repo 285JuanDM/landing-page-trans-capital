@@ -40,13 +40,13 @@ const variants: Record<Variant, string> = {
 // El botón con borde resta 1px de padding para medir igual que el relleno (como en el diseño).
 // `custom` no aplica tamaño: lo define quien lo usa vía `class`.
 const sizes: Record<Size, string> = {
-  sm: variant === "outline" ? "gap-2 px-4.25 py-3 text-sm" : "gap-2 px-5 py-3.25 text-sm",
-  md: "gap-2.5 px-6.5 py-4 text-15",
-  lg: "gap-2.5 px-7 py-4.5 text-base",
+  sm: variant === "outline" ? "gap-2 px-3.75 py-2.25 text-sm" : "gap-2 px-4 py-2.5 text-sm",
+  md: "gap-2 px-5.5 py-2.75 text-15",
+  lg: "gap-2.5 px-6 py-3 text-base",
   custom: "",
 };
 
-const iconSize = size === "lg" ? 20 : 18;
+const iconSize = size === "lg" ? 19 : 17;
 ---
 
 <a

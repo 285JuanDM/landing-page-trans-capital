@@ -70,31 +70,33 @@
   --text-eyebrow--letter-spacing: 0.08em;
   --text-eyebrow--font-weight: 600;
 
-  /* Títulos (Manrope 800): tamaño, alto de línea y tracking del diseño */
-  --text-display-hero: clamp(42px, 6vw, 84px);
+  /* Títulos (Manrope 800): tamaño, alto de línea y tracking.
+     Escala compacta: crecen con el ancho (vw) pero se limitan por la altura (vh),
+     para que en laptops de pantalla baja (1366×768) el primer pantallazo respire. */
+  --text-display-hero: clamp(40px, min(4.6vw, 8.5vh), 72px);
   --text-display-hero--line-height: 1.02;
   --text-display-hero--letter-spacing: -0.04em;
-  --text-display-about: clamp(36px, 4.8vw, 66px);
+  --text-display-about: clamp(32px, min(3.8vw, 7vh), 56px);
   --text-display-about--line-height: 1.03;
   --text-display-about--letter-spacing: -0.04em;
-  --text-display-cta: clamp(36px, 4.6vw, 64px);
+  --text-display-cta: clamp(32px, min(3.6vw, 7vh), 54px);
   --text-display-cta--line-height: 1.03;
   --text-display-cta--letter-spacing: -0.04em;
-  --text-display-section: clamp(34px, 4vw, 56px);
+  --text-display-section: clamp(30px, min(3.2vw, 6vh), 48px);
   --text-display-section--line-height: 1.05;
   --text-display-section--letter-spacing: -0.035em;
-  --text-display-stat: clamp(52px, 5vw, 76px);
+  --text-display-stat: clamp(44px, 4vw, 64px);
   --text-display-stat--line-height: 1;
   --text-display-stat--letter-spacing: -0.04em;
-  --text-title: clamp(26px, 2.4vw, 34px);
+  --text-title: clamp(22px, 2vw, 30px);
   --text-title--line-height: 1.15;
   --text-title--letter-spacing: -0.025em;
-  --text-title-sm: clamp(24px, 2.2vw, 30px);
+  --text-title-sm: clamp(22px, 1.8vw, 26px);
   --text-title-sm--line-height: 1.2;
   --text-title-sm--letter-spacing: -0.02em;
-  --text-quote: clamp(19px, 1.7vw, 24px);
+  --text-quote: clamp(18px, 1.5vw, 22px);
   --text-quote--line-height: 1.4;
-  --text-lead: clamp(17px, 1.4vw, 20px);
+  --text-lead: clamp(16px, 1.25vw, 19px);
   --text-lead--line-height: 1.6;
 
   /* ── Efectos ───────────────────────────────────────────── */
@@ -102,11 +104,11 @@
 
   /* ── Espaciado (decisión aprobada) ─────────────────────── */
   --spacing-page: clamp(16px, 3vw, 32px); /* borde de página (g) */
-  --spacing-inset: clamp(24px, 5vw, 72px); /* margen interno del contenido (i) */
-  --spacing-section: clamp(96px, 11vw, 160px); /* entre secciones (s) */
-  --spacing-panel: clamp(48px, 6vw, 88px); /* padding vertical de paneles (p) */
-  --spacing-heading: clamp(32px, 4vw, 48px); /* título → contenido (h) */
-  --spacing-card: clamp(24px, 2.5vw, 32px); /* padding de tarjetas (c) */
+  --spacing-inset: clamp(20px, 4vw, 64px); /* margen interno del contenido (i) */
+  --spacing-section: clamp(72px, 8vw, 128px); /* entre secciones (s) */
+  --spacing-panel: clamp(40px, 5vw, 80px); /* padding vertical de paneles (p) */
+  --spacing-heading: clamp(28px, 3vw, 40px); /* título → contenido (h) */
+  --spacing-card: clamp(20px, 2vw, 28px); /* padding de tarjetas (c) */
   --spacing-gutter: 12px; /* separación entre tarjetas (k) */
   --spacing-card-inner: calc(
     var(--spacing-card) - var(--spacing-gutter)
@@ -127,6 +129,8 @@
 
   /* ── Sombras ───────────────────────────────────────────── */
   --shadow-nav: 0 4px 18px rgb(14 42 27 / 0.05);
+  --shadow-bar:
+    0 0 0 1px rgb(14 42 27 / 0.06), 0 8px 24px rgb(14 42 27 / 0.08); /* barra sticky al hacer scroll */
   --shadow-float: 0 12px 32px rgb(14 42 27 / 0.1);
   --shadow-pin: 0 8px 20px rgb(14 42 27 / 0.25);
   --shadow-fab: 0 10px 28px rgb(14 42 27 / 0.28);
@@ -160,9 +164,9 @@
     }
   }
 
-  /* Los anclajes (/#flota, etc.) no quedan tapados por el nav sticky (~96px). */
+  /* Los anclajes (/#flota, etc.) no quedan tapados por la barra sticky (~64px). */
   [id] {
-    scroll-margin-top: 6.5rem;
+    scroll-margin-top: 5rem;
   }
 
   body {
