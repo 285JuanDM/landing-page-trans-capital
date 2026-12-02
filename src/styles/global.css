@@ -182,8 +182,10 @@
     outline-offset: 3px;
   }
 
+  /* Movimiento reducido: sin animaciones ni transiciones, salvo los carruseles
+     (que van más lentos y tienen botón de pausa; ver utilidad `marquee`). */
   @media (prefers-reduced-motion: reduce) {
-    *,
+    *:not([data-marquee-track]),
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
@@ -241,9 +243,11 @@
 }
 
 /*
- * Marquee: la pista contiene la lista dos veces y se desplaza -50 %.
- * Se pausa al pasar el mouse o al enfocar un elemento dentro.
- * Con movimiento reducido: sin animación, sin copia y con scroll horizontal manual.
+ * Marquee: la pista contiene la lista dos veces y se desplaza -50 %, en bucle.
+ * Se pausa al pasar el mouse, al enfocar un elemento dentro o con el botón
+ * "Pausar animación" (MarqueeToggle, siempre visible: WCAG 2.2.2).
+ * Con movimiento reducido sigue moviéndose, pero al doble de lento.
+ * Nunca muestra barras de scroll (overflow: hidden en ambos ejes).
  */
 @utility marquee {
   /* relative: los elementos absolutos internos (p. ej. .sr-only) quedan recortados aquí. */
@@ -262,14 +266,12 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    overflow-x: auto;
-
-    & > [data-marquee-track] {
-      animation: none;
+    & > [data-marquee-track].animate-marquee {
+      animation-duration: 68s !important;
     }
 
-    & [data-marquee-copy] {
-      display: none;
+    & > [data-marquee-track].animate-marquee-slow {
+      animation-duration: 120s !important;
     }
   }
 }

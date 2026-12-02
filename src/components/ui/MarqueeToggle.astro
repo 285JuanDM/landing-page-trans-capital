@@ -1,8 +1,8 @@
 ---
 /**
  * Botón para pausar / reanudar un marquee (WCAG 2.2.2: contenido en movimiento
- * de más de 5 s debe poder detenerse). Se oculta si el usuario pidió menos
- * movimiento, porque en ese caso el marquee ya está quieto.
+ * de más de 5 s debe poder detenerse). Siempre visible, también con
+ * movimiento reducido (en ese caso el marquee solo va más lento).
  */
 import { Icon } from "astro-icon/components";
 
@@ -22,7 +22,7 @@ const { controls, what, class: className } = Astro.props;
   data-marquee-toggle
   aria-controls={controls}
   class:list={[
-    "inline-flex cursor-pointer items-center gap-1.5 rounded-pill px-2.5 py-1.5 text-xs text-muted hover:bg-panel hover:text-action motion-reduce:hidden",
+    "inline-flex cursor-pointer items-center gap-1.5 rounded-pill px-2.5 py-1.5 text-xs text-muted hover:bg-panel hover:text-action",
     className,
   ]}
 >
