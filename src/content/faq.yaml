@@ -1,0 +1,32 @@
+# Preguntas frecuentes, en el orden de `orden`. La primera se muestra abierta.
+# ⚠️ Respuestas pendientes de la empresa (ver PENDIENTES.md).
+
+- id: persona-natural
+  orden: 1
+  pregunta: ¿Puedo contratar como persona natural por un solo día?
+  respuesta: "[Respuesta pendiente: condiciones, contrato y datos que se piden.]"
+
+- id: falla-vehiculo
+  orden: 2
+  pregunta: ¿Qué pasa si el vehículo falla durante el recorrido?
+  respuesta: "[Respuesta pendiente: vehículo de respaldo, tiempo de reemplazo y a quién se llama.]"
+
+- id: capacidad
+  orden: 3
+  pregunta: ¿Cuántas personas caben en cada vehículo?
+  respuesta: "[Respuesta pendiente: capacidad real de buses, microbuses y busetas.]"
+
+- id: documentos
+  orden: 4
+  pregunta: ¿Qué documentos legales entregan al contratar?
+  respuesta: "[Respuesta pendiente: resolución de habilitación, pólizas, SOAT, técnico-mecánica, tarjetas de operación.]"
+
+- id: cotizacion
+  orden: 5
+  pregunta: ¿Cómo se calcula una cotización y con cuánta anticipación reservo?
+  respuesta: "[Respuesta pendiente: factores del precio y tiempo mínimo de reserva.]"
+
+- id: monitora
+  orden: 6
+  pregunta: ¿Las rutas escolares tienen monitora?
+  respuesta: "[Respuesta pendiente.]"

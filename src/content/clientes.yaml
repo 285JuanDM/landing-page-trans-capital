@@ -1,0 +1,18 @@
+# Logos del carrusel "Empresas y colegios que se mueven con nosotros", en el orden de `orden`.
+#
+# ⚠️ Pendiente: logos reales y autorización de cada cliente para mostrarlo (ver PENDIENTES.md).
+# Mientras una entrada no tenga `logo`, se muestra el recuadro "[LOGO CLIENTE]".
+#
+# Para agregar un cliente real: guarda el logo (SVG o PNG) en src/assets/clientes/ y escribe:
+#   - id: nombre-cliente
+#     orden: 1
+#     nombre: Nombre del cliente
+#     logo: ../assets/clientes/nombre-cliente.svg
+
+- { id: cliente-1, orden: 1, nombre: "[CLIENTE 1]" }
+- { id: cliente-2, orden: 2, nombre: "[CLIENTE 2]" }
+- { id: cliente-3, orden: 3, nombre: "[CLIENTE 3]" }
+- { id: cliente-4, orden: 4, nombre: "[CLIENTE 4]" }
+- { id: cliente-5, orden: 5, nombre: "[CLIENTE 5]" }
+- { id: cliente-6, orden: 6, nombre: "[CLIENTE 6]" }
+- { id: cliente-7, orden: 7, nombre: "[CLIENTE 7]" }

@@ -33,12 +33,18 @@ public/              Archivos servidos tal cual (favicon, robots, _headers…)
 src/
   assets/            Logos e imágenes procesadas por astro:assets
   components/        Componentes Astro (secciones y piezas reutilizables)
-  content/           Datos editables (flota, FAQ, clientes…) — fase 3
+  content/           Datos editables en YAML (empresa, servicios, flota, FAQ, clientes, seguridad)
   icons/             Íconos SVG propios para astro-icon (si hacen falta)
   layouts/           Plantillas de página
   pages/             Rutas del sitio
   styles/global.css  Tokens de diseño (@theme) y estilos base
 ```
+
+## Contenido editable
+
+Los textos y datos que la empresa puede querer cambiar están en `src/content/*.yaml`, con comentarios que explican cada campo. Los esquemas en `src/content.config.ts` validan los datos: si algo está mal escrito (un ícono inexistente, un correo inválido, falta un campo), `pnpm build` falla y dice exactamente qué y dónde.
+
+Lo que falta por entregar está en [`PENDIENTES.md`](PENDIENTES.md).
 
 ## Sistema de diseño
 

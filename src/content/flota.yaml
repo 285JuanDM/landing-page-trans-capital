@@ -1,0 +1,69 @@
+# Flota: un bloque por tipo de vehículo (una pestaña cada uno), en el orden de `orden`.
+#
+# ⚠️ DATOS DE PRUEBA del diseño. Reemplazar por la flota real (ver PENDIENTES.md).
+#
+# Cada unidad puede tener 4 fotos (frente, lado, atras, interior). Cuando lleguen,
+# guárdalas en src/assets/flota/ y agrégalas así:
+#   fotos:
+#     frente: ../assets/flota/bus-01-frente.jpg
+#     lado: ../assets/flota/bus-01-lado.jpg
+#     atras: ../assets/flota/bus-01-atras.jpg
+#     interior: ../assets/flota/bus-01-interior.jpg
+
+- id: buses
+  orden: 1
+  etiqueta: Buses
+  singular: bus
+  plural: buses
+  categoria: Bus · grupos grandes
+  idealPara: Rutas de personal, eventos y matrimonios
+  equipaje: Bodega inferior
+  unidades:
+    - nombre: Bus 01 · Marca / modelo
+      capacidad: 40
+      modelo: "2021"
+      equipamiento: Aire acondicionado y cinturones
+    - nombre: Bus 02 · Marca / modelo
+      capacidad: 40
+      modelo: "2020"
+      equipamiento: Aire acondicionado y cinturones
+    - nombre: Bus 03 · Marca / modelo
+      capacidad: 42
+      modelo: "2019"
+      equipamiento: Aire acondicionado y cinturones
+
+- id: microbuses
+  orden: 2
+  etiqueta: Microbuses
+  singular: microbús
+  plural: microbuses
+  categoria: Microbús · grupos pequeños
+  idealPara: Grupos pequeños y traslados cortos
+  equipaje: Maletero trasero
+  unidades:
+    - nombre: Microbús 01 · Marca / modelo
+      capacidad: 19
+      modelo: "2022"
+      equipamiento: Aire acondicionado y cinturones
+    - nombre: Microbús 02 · Marca / modelo
+      capacidad: 19
+      modelo: "2020"
+      equipamiento: Aire acondicionado y cinturones
+
+- id: busetas
+  orden: 3
+  etiqueta: Busetas
+  singular: buseta
+  plural: busetas
+  categoria: Buseta · grupos medianos
+  idealPara: Rutas escolares, paseos y grupos medianos
+  equipaje: Portaequipaje
+  unidades:
+    - nombre: Buseta 01 · Marca / modelo
+      capacidad: 28
+      modelo: "2021"
+      equipamiento: Aire acondicionado y cinturones
+    - nombre: Buseta 02 · Marca / modelo
+      capacidad: 28
+      modelo: "2019"
+      equipamiento: Aire acondicionado y cinturones

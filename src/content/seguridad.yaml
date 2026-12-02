@@ -1,0 +1,59 @@
+# Sección "Seguridad y respaldo".
+# ⚠️ TEXTOS DE PRUEBA del diseño hasta que la empresa confirme cada punto (ver PENDIENTES.md).
+#
+# Tipos:
+#   habilitacion  → panel oscuro. Antes de `descripcion` se antepone automáticamente
+#                   "Resolución … del …, otorgada por …" con los datos de empresa.yaml.
+#   conductores   → tarjeta sobre la foto del conductor.
+#   tarjeta       → tarjetas de la fila inferior. `icono` es un ícono de Lucide (lucide.dev).
+#   certificacion → fila de certificaciones y políticas.
+
+- id: habilitacion
+  tipo: habilitacion
+  orden: 1
+  titulo: Empresa habilitada para transporte especial
+  descripcion: Entregamos los documentos legales a cada cliente en su proceso de contratación.
+  boton: Solicitar documentos
+
+- id: conductores
+  tipo: conductores
+  orden: 2
+  titulo: Conductores seleccionados y capacitados
+  descripcion: Proceso de selección, pruebas y capacitación periódica en seguridad vial.
+  # Cuando llegue la foto: imagen: ../assets/fotos/conductor.jpg
+
+- id: mantenimiento
+  tipo: tarjeta
+  orden: 3
+  icono: wrench
+  titulo: Mantenimiento preventivo
+  descripcion: Revisión mecánica de cada vehículo cada 5.000 km y antes de viajes largos.
+
+- id: documentacion
+  tipo: tarjeta
+  orden: 4
+  icono: file-check
+  titulo: Documentación al día
+  descripcion: SOAT, revisión técnico-mecánica y tarjeta de operación vigentes en toda la flota.
+
+- id: seguros
+  tipo: tarjeta
+  orden: 5
+  icono: umbrella
+  titulo: Seguros aplicables
+  descripcion: Pólizas de responsabilidad civil contractual y extracontractual.
+
+- id: certificacion-1
+  tipo: certificacion
+  orden: 6
+  titulo: "[CERTIFICACIÓN 1]"
+
+- id: politica-seguridad-vial
+  tipo: certificacion
+  orden: 7
+  titulo: "[POLÍTICA DE SEGURIDAD VIAL]"
+
+- id: certificacion-3
+  tipo: certificacion
+  orden: 8
+  titulo: "[CERTIFICACIÓN 3]"

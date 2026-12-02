@@ -1,0 +1,33 @@
+# Tarjetas de la sección "Servicios". Se muestran por `orden`.
+# `ilustracion` elige uno de los dibujos del diseño:
+#   empresas · colegios · turismo · eventos · ocasionales
+
+- id: empresas
+  orden: 1
+  titulo: Empresas
+  descripcion: Rutas de personal y traslados de equipos.
+  ilustracion: empresas
+
+- id: colegios
+  orden: 2
+  titulo: Colegios
+  descripcion: Rutas escolares de ida y regreso.
+  ilustracion: colegios
+
+- id: turismo
+  orden: 3
+  titulo: Turismo y grupos
+  descripcion: Salidas y recorridos por la Sabana.
+  ilustracion: turismo
+
+- id: eventos
+  orden: 4
+  titulo: Eventos
+  descripcion: Congresos, celebraciones y actividades.
+  ilustracion: eventos
+
+- id: ocasionales
+  orden: 5
+  titulo: Servicios ocasionales
+  descripcion: "Viajes puntuales de un día: matrimonios, paseos y salidas en grupo."
+  ilustracion: ocasionales
