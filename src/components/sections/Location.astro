@@ -1,0 +1,144 @@
+---
+/**
+ * Ubicación con Google Maps embebido (sin API key) y carga diferida:
+ * se muestra un placeholder liviano y el iframe se inyecta al acercarse a la
+ * pantalla o al tocar el botón "Ver mapa interactivo".
+ */
+import Section from "@/components/ui/Section.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import Button from "@/components/ui/Button.astro";
+import logo from "@/assets/logo.svg?url";
+import { getEmpresa } from "@/lib/empresa";
+
+const empresa = await getEmpresa();
+const { direccion, cobertura } = empresa;
+const mapTitle = `Mapa: ${direccion.lugar}, ${direccion.municipio}`;
+---
+
+<Section id="ubicacion" aria-labelledby="h-ubicacion" innerClass="flex flex-col gap-heading">
+  <div class="flex flex-wrap items-end justify-between gap-x-16 gap-y-5">
+    <SectionHeading
+      id="h-ubicacion"
+      eyebrow="Ubicación"
+      title={`Encuéntranos en ${direccion.municipio}.`}
+    />
+    <p class="max-w-[26em] text-base leading-[1.6] text-muted">
+      Nuestra oficina está en el {direccion.lugar}, a pocos minutos de Bogotá. Visítanos para firmar
+      contratos y conocer la operación.
+    </p>
+  </div>
+
+  <div
+    data-map
+    data-src={empresa.links.mapsEmbed}
+    data-title={mapTitle}
+    class="relative flex min-h-135 items-end overflow-hidden rounded-panel bg-map p-card max-sm:pt-60"
+  >
+    <div data-map-placeholder aria-hidden="true" class="absolute inset-0 bg-map-grid">
+      <span class="absolute top-[36%] left-[62%] size-13 -rotate-45 rounded-[50%_50%_50%_0] bg-brand shadow-pin"></span>
+    </div>
+    <button
+      type="button"
+      data-map-load
+      class="absolute top-card right-card cursor-pointer rounded-pill bg-white px-3 py-1.75 text-xs text-muted hover:text-action"
+    >
+      Ver mapa interactivo
+    </button>
+    <noscript>
+      <iframe
+        src={empresa.links.mapsEmbed}
+        title={mapTitle}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        class="absolute inset-0 size-full border-0"
+      ></iframe>
+    </noscript>
+
+    <div class="relative z-10 flex w-full max-w-105 flex-col gap-4.5 rounded-card-lg bg-white p-card shadow-float">
+      <img src={logo} alt={empresa.nombre} width="194" height="28" class="h-7 w-auto self-start" />
+      <dl class="flex flex-col gap-3.5">
+        <div>
+          <dt class="text-xs text-muted">Dirección</dt>
+          <dd class="mt-1 text-17 leading-[1.4] font-semibold">
+            {direccion.lugar}
+            <br />
+            <span class="font-medium text-muted">
+              {direccion.municipio}, {direccion.departamento}
+            </span>
+          </dd>
+        </div>
+        <div class="flex flex-wrap gap-x-8 gap-y-3.5">
+          <div>
+            <dt class="text-xs text-muted">Teléfono y WhatsApp</dt>
+            <dd class="mt-1 text-15 font-semibold">
+              <a href={empresa.links.tel} class="text-ink no-underline hover:text-action">
+                {empresa.telefono.visible}
+              </a>
+            </dd>
+          </div>
+          <div class="min-w-0">
+            <dt class="text-xs text-muted">Correo</dt>
+            <dd class="mt-1 text-15 font-semibold break-words">
+              <a href={empresa.links.mailto} class="text-ink no-underline hover:text-action">
+                {empresa.correo}
+              </a>
+            </dd>
+          </div>
+        </div>
+      </dl>
+      <div class="flex flex-wrap gap-2">
+        <Button
+          href={empresa.links.mapsDirections}
+          size="custom"
+          class="gap-2 px-4.5 py-3.25 text-sm"
+        >
+          Cómo llegar · Google Maps
+        </Button>
+        <Button href={empresa.links.waze} size="sm" variant="outline">
+          Waze
+        </Button>
+      </div>
+      <div class="flex flex-col gap-1.5 border-t border-line-soft pt-3.5">
+        <span class="text-xs text-muted">Prestamos servicio en</span>
+        <span class="text-sm leading-[1.6] font-medium">
+          {[cobertura.resumen, ...cobertura.municipios].join(" · ")}
+        </span>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-map]").forEach((container) => {
+    const { src, title } = container.dataset;
+    if (!src) return;
+    let loaded = false;
+
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      const iframe = document.createElement("iframe");
+      iframe.src = src;
+      iframe.title = title ?? "Mapa";
+      iframe.loading = "lazy";
+      iframe.referrerPolicy = "no-referrer-when-downgrade";
+      iframe.className = "absolute inset-0 size-full border-0";
+      container.querySelector("[data-map-placeholder]")?.replaceWith(iframe);
+      container.querySelector("[data-map-load]")?.remove();
+      observer?.disconnect();
+    };
+
+    container.querySelector("[data-map-load]")?.addEventListener("click", load);
+
+    const observer =
+      "IntersectionObserver" in window
+        ? new IntersectionObserver(
+            (entries) => {
+              if (entries.some((entry) => entry.isIntersecting)) load();
+            },
+            { rootMargin: "200px" },
+          )
+        : undefined;
+    observer?.observe(container);
+  });
+</script>

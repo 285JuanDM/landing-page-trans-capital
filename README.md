@@ -52,7 +52,7 @@ Los tokens del diseño están en [`src/styles/global.css`](src/styles/global.css
 
 - **Colores:** `bg-action`, `text-brand`, `bg-deep`, `bg-tint`, `bg-panel`, `text-muted`, `border-line`…
 - **Espaciado:** `px-page` (borde de página), `px-inset` (margen interno), `pt-section` (entre secciones), `py-panel`, `gap-heading`, `p-card`, `gap-gutter`.
-- **Ancho máximo:** `max-w-page` (1376 px).
+- **Ancho máximo:** `max-w-site` (1376 px).
 - **Radios:** `rounded-panel`, `rounded-card`, `rounded-pill`…
 - **Tipografía:** `font-display` (Manrope) y `font-sans` (Inter), con tamaños `text-display-hero`, `text-display-section`, etc.
 - **Breakpoint del nav:** `nav:` (960 px).

@@ -1,0 +1,23 @@
+---
+import Section from "@/components/ui/Section.astro";
+import Button from "@/components/ui/Button.astro";
+import Isotipo from "@/assets/isotipo.svg";
+import { getEmpresa } from "@/lib/empresa";
+
+const empresa = await getEmpresa();
+---
+
+<Section
+  tone="tint"
+  aria-labelledby="h-cta"
+  innerClass="flex flex-col items-center gap-5.5 text-center"
+>
+  <Isotipo class="h-auto w-16" aria-hidden="true" />
+  <h2 id="h-cta" class="max-w-[14ch] font-display text-display-cta font-extrabold text-ink">
+    {empresa.eslogan}.
+  </h2>
+  <p class="text-lg text-ink-strong">Cuéntanos tu recorrido y te respondemos hoy.</p>
+  <Button href={empresa.links.whatsapp} size="lg" whatsapp>
+    Cotizar por WhatsApp
+  </Button>
+</Section>

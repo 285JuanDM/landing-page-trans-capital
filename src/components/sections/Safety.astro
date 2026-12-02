@@ -1,0 +1,93 @@
+---
+import { Icon } from "astro-icon/components";
+import Section from "@/components/ui/Section.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import Button from "@/components/ui/Button.astro";
+import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder.astro";
+import { getEmpresa } from "@/lib/empresa";
+import { getSeguridad } from "@/lib/content";
+
+const empresa = await getEmpresa();
+const { habilitacion, conductores, tarjetas, certificaciones } = await getSeguridad();
+const { resolucion, fecha, entidad } = empresa.habilitacion;
+---
+
+<Section id="seguridad" aria-labelledby="h-seguridad" innerClass="flex flex-col gap-heading">
+  <SectionHeading
+    id="h-seguridad"
+    eyebrow="Seguridad y respaldo"
+    title="Cada recorrido cuenta con un respaldo operativo."
+    align="center"
+    titleClass="max-w-[18ch]"
+  />
+
+  <div class="flex flex-col gap-gutter">
+    <div class="flex flex-wrap gap-gutter">
+      <article class="flex min-h-90 flex-[1_1_380px] flex-col gap-4.5 rounded-panel-sm bg-deep p-card text-white">
+        <span
+          aria-hidden="true"
+          class="flex size-14 items-center justify-center rounded-card-sm bg-brand"
+        >
+          <Icon name="lucide:shield-check" size={28} />
+        </span>
+        <h3 class="font-display text-title-sm font-extrabold">{habilitacion.titulo}</h3>
+        <p class="text-15 leading-[1.6] text-on-deep">
+          {`Resolución ${resolucion} del ${fecha}, otorgada por ${entidad}. ${habilitacion.descripcion}`}
+        </p>
+        <div class="mt-auto">
+          <Button href={empresa.links.whatsapp} size="sm" variant="light">
+            {habilitacion.boton}
+          </Button>
+        </div>
+      </article>
+
+      <PhotoPlaceholder
+        alt="Foto real de un conductor de la empresa"
+        image={conductores.imagen}
+        sizes="(min-width: 1024px) 55vw, 100vw"
+        class="min-h-90 flex-[1.6_1_460px] rounded-panel-sm"
+      >
+        <article class="absolute right-gutter bottom-gutter left-gutter flex flex-col gap-1 rounded-card-sm bg-white px-card py-5">
+          <h3 class="font-display text-19 font-bold">{conductores.titulo}</h3>
+          <p class="text-sm text-muted">{conductores.descripcion}</p>
+        </article>
+      </PhotoPlaceholder>
+    </div>
+
+    <div class="flex flex-wrap gap-gutter">
+      {tarjetas.map((tarjeta) => (
+        <article class="flex flex-[1_1_260px] flex-col gap-7 rounded-panel-sm bg-panel p-card">
+          <span
+            aria-hidden="true"
+            class="flex size-12 items-center justify-center rounded-tile bg-icon-bg text-action"
+          >
+            <Icon name={`lucide:${tarjeta.icono}`} size={24} />
+          </span>
+          <div class="flex flex-col gap-1.5">
+            <h3 class="font-display text-19 font-bold">{tarjeta.titulo}</h3>
+            <p class="text-sm leading-[1.55] text-muted">{tarjeta.descripcion}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  {certificaciones.length > 0 && (
+    <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+      <h3 class="text-13 font-normal text-muted">Certificaciones y políticas</h3>
+      <ul class="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+        {certificaciones.map((cert) => (
+          <li class="flex items-center gap-2.5 text-sm font-semibold">
+            <span
+              aria-hidden="true"
+              class="flex size-9 items-center justify-center rounded-full bg-tint text-action"
+            >
+              <Icon name="lucide:award" size={18} />
+            </span>
+            {cert.titulo}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</Section>

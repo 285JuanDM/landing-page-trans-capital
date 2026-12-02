@@ -1,0 +1,52 @@
+---
+/**
+ * Preguntas frecuentes con <details>/<summary> nativo, sin JavaScript.
+ * `name="faq"` hace que solo una quede abierta a la vez (navegadores actuales).
+ */
+import { Icon } from "astro-icon/components";
+import Section from "@/components/ui/Section.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import Button from "@/components/ui/Button.astro";
+import { getEmpresa } from "@/lib/empresa";
+import { getFaq } from "@/lib/content";
+
+const empresa = await getEmpresa();
+const preguntas = await getFaq();
+---
+
+<Section id="faq" aria-labelledby="h-faq" innerClass="flex flex-wrap items-start gap-x-16 gap-y-10">
+  <SectionHeading
+    id="h-faq"
+    eyebrow="FAQ"
+    title="Preguntas frecuentes"
+    class="flex-[1_1_300px] xl:sticky xl:top-30"
+  />
+
+  <div class="min-w-0 flex-[2_1_520px]">
+    {preguntas.map(({ data }, i) => (
+      <details name="faq" open={i === 0} class="group border-b border-line">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-6.5 font-display text-19 font-bold text-ink hover:text-action [&::-webkit-details-marker]:hidden">
+          {data.pregunta}
+          <span
+            aria-hidden="true"
+            class="flex size-9 flex-none items-center justify-center rounded-full bg-tint text-action"
+          >
+            <Icon name="lucide:plus" size={18} class="group-open:hidden" />
+            <Icon name="lucide:minus" size={18} class="hidden group-open:block" />
+          </span>
+        </summary>
+        <p class="mb-6.5 max-w-[40em] text-15 leading-[1.65] text-muted">{data.respuesta}</p>
+      </details>
+    ))}
+
+    <div class="mt-heading flex flex-wrap items-center justify-between gap-4 rounded-card bg-panel p-card">
+      <p class="flex flex-col gap-1">
+        <strong class="font-display text-lg">¿Tienes más dudas?</strong>
+        <span class="text-sm text-muted">Escríbenos y te respondemos por WhatsApp.</span>
+      </p>
+      <Button href={empresa.links.whatsapp} size="custom" class="gap-2 px-5.5 py-3.5 text-sm">
+        Escribir por WhatsApp
+      </Button>
+    </div>
+  </div>
+</Section>

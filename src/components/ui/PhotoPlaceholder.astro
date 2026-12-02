@@ -4,10 +4,11 @@
  *
  * Mientras no haya foto: fondo `photo`, isotipo en marca de agua y una etiqueta
  * "Foto real · …". Cuando llegue, basta con pasar `image` (importada desde
- * src/assets) y se renderiza con <Image> de astro:assets (AVIF/WebP responsivo).
+ * src/assets o desde una colección) y se renderiza con <Image> de astro:assets.
  *
  * El tamaño, radio y relación de aspecto se controlan con `class`.
- * El slot por defecto permite superponer elementos (insignias, tarjetas, botones).
+ * El slot por defecto superpone elementos (insignias, tarjetas, botones) que
+ * siguen siendo accesibles: el `role="img"` va solo en la capa de la foto.
  */
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
@@ -21,15 +22,17 @@ interface Props {
   /** Texto de la etiqueta. Se antepone "Foto real · " salvo que `rawLabel` sea true. */
   label?: string;
   rawLabel?: boolean;
-  image?: ImageMetadata;
+  image?: ImageMetadata | undefined;
   /** Atributo `sizes` de la imagen responsiva. */
   sizes?: string;
   loading?: "lazy" | "eager";
   /** Tamaño de la marca de agua: 96 / 84 / 56 px. */
   mark?: Mark;
-  /** Posición de la etiqueta (por defecto abajo a la izquierda, a 12px). */
+  /** Posición y padding de la etiqueta (por defecto abajo a la izquierda, a 12px). */
   labelClass?: string;
   class?: string;
+  [key: `data-${string}`]: string | boolean | undefined;
+  hidden?: boolean;
 }
 
 const {
@@ -42,6 +45,7 @@ const {
   mark = "md",
   labelClass = "bottom-gutter left-gutter px-3 py-2",
   class: className,
+  ...rest
 } = Astro.props;
 
 const markClass: Record<Mark, string> = {
@@ -53,10 +57,7 @@ const markClass: Record<Mark, string> = {
 const labelText = label ? (rawLabel ? label : `Foto real · ${label}`) : undefined;
 ---
 
-<div
-  class:list={["relative flex items-center justify-center overflow-hidden bg-photo", className]}
-  {...(image ? {} : { role: "img", "aria-label": alt })}
->
+<div class:list={["relative overflow-hidden bg-photo", className]} {...rest}>
   {image ? (
     <Image
       src={image}
@@ -67,19 +68,17 @@ const labelText = label ? (rawLabel ? label : `Foto real · ${label}`) : undefin
       class="absolute inset-0 size-full object-cover"
     />
   ) : (
-    <>
+    <div role="img" aria-label={alt} class="absolute inset-0 flex items-center justify-center">
       <Isotipo class:list={["h-auto", markClass[mark]]} aria-hidden="true" />
       {labelText && (
         <span
-          class:list={[
-            "absolute rounded-pill bg-white/90 text-xs font-medium text-ink",
-            labelClass,
-          ]}
+          aria-hidden="true"
+          class:list={["absolute rounded-pill bg-white/90 text-xs text-ink", labelClass]}
         >
           {labelText}
         </span>
       )}
-    </>
+    </div>
   )}
   <slot />
 </div>

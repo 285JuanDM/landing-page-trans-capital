@@ -1,0 +1,57 @@
+---
+import { Icon } from "astro-icon/components";
+import Section from "@/components/ui/Section.astro";
+import Button from "@/components/ui/Button.astro";
+import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder.astro";
+import Isotipo from "@/assets/isotipo.svg";
+import { getEmpresa } from "@/lib/empresa";
+
+const empresa = await getEmpresa();
+
+const checks = [
+  `Empresa habilitada · Res. ${empresa.habilitacion.resolucion}`,
+  empresa.cobertura.resumen,
+  "Empresas y particulares",
+];
+---
+
+<Section id="inicio" spacing="panel" aria-labelledby="h-hero">
+  <div class="flex flex-col items-center gap-6.5 text-center">
+    <span class="inline-flex items-center gap-2.5 rounded-pill bg-tint py-1.75 pr-3.5 pl-2 text-13 font-medium text-action">
+      <Isotipo class="h-4.75 w-4.5" aria-hidden="true" />
+      Transporte terrestre automotor especial · {empresa.cobertura.resumen}
+    </span>
+
+    <h1 id="h-hero" class="max-w-[13ch] font-display text-display-hero font-extrabold text-ink">
+      Movemos personas. <span class="text-brand">Construimos confianza.</span>
+    </h1>
+
+    <p class="max-w-[34em] text-lead text-muted">
+      Transporte especial para empresas, colegios y familias, con respaldo, seguridad y compromiso
+      en cada recorrido.
+    </p>
+
+    <Button href={empresa.links.whatsapp} size="lg" whatsapp>
+      Cotizar por WhatsApp
+    </Button>
+
+    <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
+      {checks.map((check) => (
+        <li class="flex items-center gap-2 text-left">
+          <Icon name="lucide:check" size={18} class="text-brand" aria-hidden="true" />
+          {check}
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <PhotoPlaceholder
+    alt="Espacio para foto o video real de la flota en ruta"
+    label="Foto / video real · flota en ruta por la Sabana"
+    rawLabel
+    mark="lg"
+    loading="eager"
+    labelClass="bottom-5 left-5 px-3 py-2 font-medium"
+    class="mt-heading aspect-16/7 min-h-65 w-full rounded-panel"
+  />
+</Section>

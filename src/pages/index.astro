@@ -1,100 +1,24 @@
 ---
-// Página provisional de la Fase 2: muestra el layout y las piezas reutilizables.
-// Las secciones reales llegan en la Fase 4.
 import Base from "@/layouts/Base.astro";
-import Section from "@/components/ui/Section.astro";
-import SectionHeading from "@/components/ui/SectionHeading.astro";
-import Button from "@/components/ui/Button.astro";
-import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder.astro";
-import { getEmpresa } from "@/lib/empresa";
-
-const empresa = await getEmpresa();
+import Hero from "@/components/sections/Hero.astro";
+import Clients from "@/components/sections/Clients.astro";
+import Services from "@/components/sections/Services.astro";
+import Fleet from "@/components/sections/Fleet.astro";
+import Safety from "@/components/sections/Safety.astro";
+import About from "@/components/sections/About.astro";
+import Location from "@/components/sections/Location.astro";
+import Faq from "@/components/sections/Faq.astro";
+import FinalCta from "@/components/sections/FinalCta.astro";
 ---
 
-<Base noindex>
-  <Section
-    id="inicio"
-    spacing="panel"
-    aria-labelledby="h-demo"
-    innerClass="flex flex-col gap-heading"
-  >
-    <SectionHeading
-      id="h-demo"
-      as="h1"
-      size="hero"
-      eyebrow="Fase 2 · vista previa"
-      titleClass="max-w-[13ch]"
-    >
-      <Fragment slot="title">
-        Piezas globales <span class="text-brand">listas.</span>
-      </Fragment>
-    </SectionHeading>
-    <div class="flex flex-wrap items-center gap-3">
-      <Button href={empresa.links.whatsapp} size="lg" whatsapp>
-        Cotizar por WhatsApp
-      </Button>
-      <Button href={empresa.links.whatsapp} size="md">
-        Cotizar por WhatsApp
-      </Button>
-      <Button
-        href="https://waze.com/ul?q=Centro%20Empresarial%20Metropolitano%20Cota"
-        size="sm"
-        variant="outline"
-      >
-        Waze
-      </Button>
-    </div>
-    <PhotoPlaceholder
-      alt="Espacio para foto o video real de la flota en ruta"
-      label="Foto / video real · flota en ruta por la Sabana"
-      rawLabel
-      mark="lg"
-      labelClass="bottom-5 left-5 px-3 py-2"
-      class="aspect-16/7 min-h-65 rounded-panel"
-    />
-  </Section>
-
-  <Section
-    id="servicios"
-    tone="panel"
-    aria-labelledby="h-panel"
-    innerClass="flex flex-col gap-heading"
-  >
-    <SectionHeading id="h-panel" eyebrow="Panel" title="Panel alineado al margen." />
-    <p class="max-w-[30em] text-muted">
-      El borde de este panel coincide con el margen del contenido de las demás secciones.
-    </p>
-  </Section>
-
-  <Section id="seguridad" tone="deep" aria-labelledby="h-deep" innerClass="flex flex-col gap-6">
-    <h2 id="h-deep" class="font-display text-title-sm font-extrabold">
-      Panel oscuro
-    </h2>
-    <div>
-      <Button href={empresa.links.whatsapp} size="sm" variant="light">
-        Solicitar documentos
-      </Button>
-    </div>
-  </Section>
-
-  <Section id="nosotros" aria-labelledby="h-center" innerClass="flex flex-col gap-heading">
-    <SectionHeading
-      id="h-center"
-      eyebrow="Encabezado centrado"
-      title="Cada recorrido cuenta con un respaldo operativo."
-      align="center"
-      titleClass="max-w-[18ch]"
-    />
-  </Section>
-
-  <Section
-    id="ubicacion"
-    tone="tint"
-    aria-labelledby="h-tint"
-    innerClass="flex flex-col items-center gap-5.5 text-center"
-  >
-    <h2 id="h-tint" class="font-display text-display-cta font-extrabold">
-      {empresa.eslogan}.
-    </h2>
-  </Section>
+<Base>
+  <Hero />
+  <Clients />
+  <Services />
+  <Fleet />
+  <Safety />
+  <About />
+  <Location />
+  <Faq />
+  <FinalCta />
 </Base>

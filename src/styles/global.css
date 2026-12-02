@@ -108,8 +108,11 @@
   --spacing-heading: clamp(32px, 4vw, 48px); /* título → contenido (h) */
   --spacing-card: clamp(24px, 2.5vw, 32px); /* padding de tarjetas (c) */
   --spacing-gutter: 12px; /* separación entre tarjetas (k) */
+  --spacing-card-inner: calc(
+    var(--spacing-card) - var(--spacing-gutter)
+  ); /* texto dentro de tarjetas con borde interno */
 
-  --container-page: 1376px; /* ancho máximo (w) */
+  --container-site: 1376px; /* ancho máximo (w) */
 
   /* ── Radios ────────────────────────────────────────────── */
   --radius-panel: 28px;
@@ -117,6 +120,8 @@
   --radius-card: 20px;
   --radius-card-md: 18px;
   --radius-card-sm: 16px;
+  --radius-card-lg: 22px;
+  --radius-tile: 14px;
   --radius-thumb: 12px;
   --radius-pill: 999px;
 
@@ -175,6 +180,86 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ── Utilidades propias ──────────────────────────────────── */
+
+/* Fundido en los bordes laterales (marquee de clientes: 10 %, tira de fotos: 6 %). */
+@utility mask-fade-x {
+  --fade: 10%;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+
+@utility mask-fade-x-sm {
+  --fade: 6%;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+
+/* Cuadrícula del placeholder del mapa. */
+@utility bg-map-grid {
+  background-image:
+    linear-gradient(var(--color-map-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-map-grid) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/*
+ * Marquee: la pista contiene la lista dos veces y se desplaza -50 %.
+ * Se pausa al pasar el mouse o al enfocar un elemento dentro.
+ * Con movimiento reducido: sin animación, sin copia y con scroll horizontal manual.
+ */
+@utility marquee {
+  /* relative: los elementos absolutos internos (p. ej. .sr-only) quedan recortados aquí. */
+  position: relative;
+  overflow: hidden;
+
+  & > [data-marquee-track] {
+    display: flex;
+    width: max-content;
+  }
+
+  &:hover > [data-marquee-track],
+  &:focus-within > [data-marquee-track] {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    overflow-x: auto;
+
+    & > [data-marquee-track] {
+      animation: none;
+    }
+
+    & [data-marquee-copy] {
+      display: none;
     }
   }
 }

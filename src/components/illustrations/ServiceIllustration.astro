@@ -1,0 +1,89 @@
+---
+/**
+ * Ilustraciones de las tarjetas de Servicios (tomadas del diseño aprobado).
+ * Los colores salen de los tokens del tema.
+ */
+type Name = "empresas" | "colegios" | "turismo" | "eventos" | "ocasionales";
+
+interface Props {
+  name: Name;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<svg
+  width="170"
+  height="140"
+  viewBox="0 0 170 140"
+  fill="none"
+  aria-hidden="true"
+  class={className}
+>
+  {name === "empresas" && (
+    <>
+      <rect x="38" y="30" width="56" height="110" rx="4" class="fill-brand" />
+      <rect x="94" y="62" width="40" height="78" rx="4" class="fill-illus-light" />
+      <g class="fill-tint">
+        <rect x="48" y="44" width="12" height="12" rx="2" />
+        <rect x="72" y="44" width="12" height="12" rx="2" />
+        <rect x="48" y="68" width="12" height="12" rx="2" />
+        <rect x="72" y="68" width="12" height="12" rx="2" />
+        <rect x="48" y="92" width="12" height="12" rx="2" />
+        <rect x="72" y="92" width="12" height="12" rx="2" />
+        <rect x="104" y="76" width="20" height="8" rx="2" />
+        <rect x="104" y="94" width="20" height="8" rx="2" />
+      </g>
+      <rect x="58" y="116" width="16" height="24" rx="2" class="fill-deep" />
+    </>
+  )}
+  {name === "colegios" && (
+    <>
+      <path d="M30 70L85 36l55 34" class="fill-illus-light" />
+      <rect x="40" y="68" width="90" height="72" class="fill-brand" />
+      <rect x="76" y="104" width="18" height="36" rx="2" class="fill-deep" />
+      <circle cx="85" cy="84" r="9" class="fill-tint" />
+      <g class="fill-tint">
+        <rect x="50" y="98" width="14" height="12" rx="2" />
+        <rect x="106" y="98" width="14" height="12" rx="2" />
+      </g>
+      <path d="M85 36V14" stroke-width="3" class="stroke-deep" />
+      <path d="M85 14h20l-5 6 5 6H85" class="fill-illus-sun" />
+    </>
+  )}
+  {name === "turismo" && (
+    <>
+      <circle cx="124" cy="40" r="16" class="fill-illus-sun" />
+      <path d="M0 140l52-78 34 46 22-28 62 60z" class="fill-brand" />
+      <path d="M52 62l14 21-8-3-6 7-6-7-8 3z" class="fill-tint" />
+      <path d="M60 140c20-22 50-30 110-26v26z" class="fill-illus-light" />
+    </>
+  )}
+  {name === "eventos" && (
+    <>
+      <path d="M20 30q65 30 130 0" stroke-width="2" class="stroke-deep" />
+      <path
+        d="M34 37l8 20 8-17zM62 45l8 20 8-18zM92 46l8 19 8-20zM120 40l8 18 7-21z"
+        class="fill-brand"
+      />
+      <path d="M85 76l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" class="fill-illus-sun" />
+      <g class="fill-illus-light">
+        <circle cx="40" cy="98" r="5" />
+        <circle cx="132" cy="92" r="4" />
+        <rect x="120" y="116" width="10" height="5" rx="2" />
+        <rect x="36" y="122" width="8" height="5" rx="2" />
+      </g>
+    </>
+  )}
+  {name === "ocasionales" && (
+    <>
+      <circle cx="62" cy="58" r="14" class="fill-deep" />
+      <path d="M36 140v-38a26 26 0 0 1 52 0v38z" class="fill-brand" />
+      <circle cx="112" cy="70" r="12" class="fill-deep" />
+      <path d="M90 140v-30a22 22 0 0 1 44 0v30z" class="fill-illus-light" />
+      <circle cx="86" cy="104" r="9" class="fill-deep" />
+      <path d="M72 140v-14a14 14 0 0 1 28 0v14z" class="fill-illus-sun" />
+    </>
+  )}
+</svg>

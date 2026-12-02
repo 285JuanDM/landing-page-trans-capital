@@ -1,0 +1,90 @@
+---
+/**
+ * Quiénes somos. La tira de fotos va de borde a borde del contenedor (bleed);
+ * el resto de filas aplica el margen interno.
+ */
+import Section from "@/components/ui/Section.astro";
+import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder.astro";
+import { getEmpresa } from "@/lib/empresa";
+
+const empresa = await getEmpresa();
+const { nosotros } = empresa;
+
+// La tira necesita al menos 5 fotos por vuelta para cubrir el ancho máximo.
+const MIN_PHOTOS = 5;
+const repeats = Math.max(1, Math.ceil(MIN_PHOTOS / nosotros.fotos.length));
+const fotos = Array.from({ length: repeats }, () => nosotros.fotos).flat();
+
+const datos = [
+  ["Desde", String(empresa.fundacion)],
+  ["Cobertura", empresa.cobertura.resumen],
+  ["Flota", "Propia"],
+];
+---
+
+<Section id="nosotros" bleed aria-labelledby="h-nosotros" innerClass="flex flex-col gap-heading">
+  <div class="flex flex-col gap-5 px-inset">
+    <span class="text-eyebrow text-action uppercase">Quiénes somos</span>
+    <div class="flex flex-wrap items-end gap-x-16 gap-y-6">
+      <h2
+        id="h-nosotros"
+        class="flex-[1.3_1_520px] font-display text-display-about font-extrabold text-ink"
+      >
+        Somos {empresa.nombre}.{" "}
+        <span class="text-ink-soft">
+          Ponemos a Bogotá y la Sabana en movimiento desde {empresa.fundacion}.
+        </span>
+      </h2>
+      <div class="flex flex-[1_1_340px] flex-col gap-5">
+        <p class="text-17 leading-[1.65] text-ink-strong">{nosotros.parrafo}</p>
+        <ul class="flex flex-wrap gap-x-7 gap-y-2 border-t border-line pt-4.5 text-sm">
+          {datos.map(([label, value]) => (
+            <li>
+              <span class="text-muted">{label}</span> <strong>{value}</strong>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee rounded-card mask-fade-x-sm">
+    <div data-marquee-track class="animate-marquee-slow">
+      {[false, true].map((isCopy) => (
+        <ul
+          class="flex"
+          aria-hidden={isCopy ? "true" : undefined}
+          data-marquee-copy={isCopy ? "" : undefined}
+        >
+          {fotos.map((foto, i) => (
+            <li
+              class="mr-gutter flex-none"
+              aria-hidden={!isCopy && i >= nosotros.fotos.length ? "true" : undefined}
+            >
+              <PhotoPlaceholder
+                alt={`Foto real: ${foto.etiqueta}`}
+                label={foto.etiqueta}
+                image={foto.imagen}
+                sizes="320px"
+                mark="sm"
+                labelClass="bottom-gutter left-gutter px-2.5 py-1.5"
+                class="h-75 w-80 rounded-card-md"
+              />
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-gutter px-inset">
+    <article class="flex flex-col gap-3.5 rounded-panel-sm bg-deep p-card text-white">
+      <h3 class="text-eyebrow text-on-deep-accent uppercase">Misión</h3>
+      <p class="font-display text-quote font-semibold">{nosotros.mision}</p>
+    </article>
+    <article class="flex flex-col gap-3.5 rounded-panel-sm bg-tint p-card">
+      <h3 class="text-eyebrow text-action uppercase">Visión</h3>
+      <p class="font-display text-quote font-semibold">{nosotros.vision}</p>
+    </article>
+  </div>
+</Section>

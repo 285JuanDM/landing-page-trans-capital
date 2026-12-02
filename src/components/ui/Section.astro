@@ -2,7 +2,7 @@
 /**
  * Sección con el sistema de espaciado aprobado.
  *
- *   borde de página (px-page) → ancho máximo (max-w-page) → margen interno (px-inset)
+ *   borde de página (px-page) → ancho máximo (max-w-site) → margen interno (px-inset)
  *
  * Con `tone`, el contenido va dentro de un panel cuyo borde queda alineado con el
  * margen del contenido del resto de secciones, a cualquier ancho de pantalla.
@@ -48,13 +48,13 @@ const toneClass: Record<Tone, string> = {
 
 <section class:list={["px-page", spacingClass[spacing], className]} {...rest}>
   {tone ? (
-    <div class="mx-auto max-w-page px-inset">
+    <div class="mx-auto max-w-site px-inset">
       <div class:list={["rounded-panel px-inset py-panel", toneClass[tone], innerClass]}>
         <slot />
       </div>
     </div>
   ) : (
-    <div class:list={["mx-auto max-w-page", !bleed && "px-inset", innerClass]}>
+    <div class:list={["mx-auto max-w-site", !bleed && "px-inset", innerClass]}>
       <slot />
     </div>
   )}
