@@ -1,0 +1,42 @@
+# Actualizaciones automáticas de dependencias y GitHub Actions (PR semanal agrupado).
+version: 2
+updates:
+  - package-ecosystem: npm # también cubre pnpm (pnpm-lock.yaml)
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Bogota
+    open-pull-requests-limit: 5
+    groups:
+      astro:
+        patterns: ["astro", "@astrojs/*", "astro-icon", "@iconify-json/*"]
+      tailwind:
+        patterns: ["tailwindcss", "@tailwindcss/*", "prettier-plugin-tailwindcss"]
+      fuentes:
+        patterns: ["@fontsource-variable/*"]
+      calidad:
+        patterns:
+          [
+            "eslint",
+            "@eslint/*",
+            "eslint-plugin-*",
+            "typescript-eslint",
+            "globals",
+            "prettier",
+            "prettier-plugin-*",
+          ]
+    ignore:
+      # typescript-eslint y @astrojs/check aún no soportan TypeScript 7 (ver package.json).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Bogota
+    groups:
+      acciones:
+        patterns: ["*"]

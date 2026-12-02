@@ -1,0 +1,123 @@
+# CI/CD de la landing de Trans Capital.
+#
+# En cada push y pull request: instala con pnpm, revisa formato, lint, `astro check`,
+# build y Lighthouse CI.
+#
+# El despliegue a Cloudflare Pages está comentado al final del archivo (desactivado
+# por ahora). Variables opcionales en GitHub → Settings → Secrets and variables →
+# Actions: SITE_URL, PUBLIC_CF_ANALYTICS_TOKEN (ver README, sección "Publicar").
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  build:
+    name: Calidad y build
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_ANALYTICS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6 # versión tomada de "packageManager" en package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm check
+      - run: pnpm build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+          if-no-files-found: error
+
+  lighthouse:
+    name: Lighthouse CI
+    runs-on: ubuntu-latest
+    env:
+      # Lighthouse audita una build propia. Si aún no hay dominio, usa example.com
+      # (dominio reservado para pruebas) solo para que la auditoría SEO no penalice
+      # el `noindex` de seguridad. Esta build NO se despliega.
+      SITE_URL: ${{ vars.SITE_URL || 'https://example.com' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Lighthouse (rendimiento ≥ 90, accesibilidad ≥ 95, buenas prácticas ≥ 95, SEO ≥ 95)
+        run: pnpm dlx @lhci/cli@0.16.1 autorun
+
+      - name: Guardar reportes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse
+          path: .lighthouseci
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # ── Despliegue a Cloudflare Pages (DESACTIVADO por ahora) ──────────────────
+  # Para activarlo: descomenta este bloque y configura en GitHub los secrets
+  # CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID y la variable CLOUDFLARE_PAGES_PROJECT.
+  #
+  # deploy:
+  #   name: Desplegar a Cloudflare Pages
+  #   needs: [build, lighthouse]
+  #   # Solo en push a la rama por defecto y cuando el proyecto de Pages ya está configurado.
+  #   if: >-
+  #     github.event_name == 'push' &&
+  #     github.ref_name == github.event.repository.default_branch &&
+  #     vars.CLOUDFLARE_PAGES_PROJECT != ''
+  #   runs-on: ubuntu-latest
+  #   environment:
+  #     name: production
+  #     url: ${{ steps.deploy.outputs.deployment-url }}
+  #   concurrency:
+  #     group: deploy-production
+  #     cancel-in-progress: false
+  #   permissions:
+  #     contents: read
+  #     deployments: write
+  #   steps:
+  #     - uses: actions/download-artifact@v8
+  #       with:
+  #         name: dist
+  #         path: dist
+  #
+  #     - id: deploy
+  #       uses: cloudflare/wrangler-action@v4
+  #       with:
+  #         apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  #         accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  #         command: pages deploy dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=${{ github.ref_name }} --commit-hash=${{ github.sha }}

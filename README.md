@@ -1,19 +1,31 @@
 # Trans Capital S.A.S — Landing
 
-Landing corporativa de **Trans Capital S.A.S**, transporte terrestre automotor especial en Bogotá y Sabana Norte. Sitio estático hecho con Astro y Tailwind CSS, publicado en Cloudflare Pages.
+Landing corporativa de **Trans Capital S.A.S**, transporte terrestre automotor especial en Bogotá y Sabana Norte. Sitio estático hecho con Astro y Tailwind CSS, publicado en Cloudflare Pages con despliegue automático desde GitHub.
 
-> Estado: **Fase 6 — SEO y seguridad.** Falta la fase 7 (CI/CD y entrega).
+Lo que todavía debe entregar la empresa (resolución, flota real, fotos, FAQ, dominio…) está en [`PENDIENTES.md`](PENDIENTES.md).
 
-## Requisitos
+---
 
-- **Node.js ≥ 22.23.4** (lo exige Astro 7). El repo fija la versión en `.node-version` (26 LTS). Con `fnm` o `nvm`, entra a la carpeta y ejecuta `fnm use` / `nvm use`.
+## 1. Correr el proyecto
+
+### Requisitos
+
+- **Node.js ≥ 22.23.4** (lo exige Astro 7). El repo fija la versión en `.node-version` (26 LTS).
 - **pnpm 10** (`npm i -g pnpm@10` o `corepack enable`).
 
-## Comandos
+Con [fnm](https://github.com/Schniz/fnm) (Windows, PowerShell):
+
+```powershell
+fnm env --use-on-cd | Out-String | Invoke-Expression   # una vez por terminal (o en tu $PROFILE)
+fnm use                                                # usa la versión de .node-version
+pnpm install
+pnpm dev                                               # http://localhost:4321
+```
+
+### Comandos
 
 | Comando             | Qué hace                                       |
 | ------------------- | ---------------------------------------------- |
-| `pnpm install`      | Instala dependencias                           |
 | `pnpm dev`          | Servidor local en `http://localhost:4321`      |
 | `pnpm build`        | Genera el sitio estático en `dist/`            |
 | `pnpm preview`      | Sirve `dist/` para revisarlo antes de publicar |
@@ -22,34 +34,157 @@ Landing corporativa de **Trans Capital S.A.S**, transporte terrestre automotor e
 | `pnpm format`       | Formatea todo con Prettier                     |
 | `pnpm format:check` | Verifica el formato sin modificar archivos     |
 
-## Estructura
+### Variables de entorno
+
+Copia `.env.example` como `.env` para desarrollo. En producción se definen en GitHub (ver [Publicar](#3-publicar)).
+
+| Variable                    | Para qué                                                                                                                                                    |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`                  | Dominio definitivo (`https://…`). Activa URL canónica, Open Graph, sitemap y JSON-LD. **Sin ella el sitio sale con `noindex`** y `robots.txt` bloquea todo. |
+| `PUBLIC_CF_ANALYTICS_TOKEN` | Token de Cloudflare Web Analytics. Sin él no se carga el script.                                                                                            |
+
+---
+
+## 2. Editar el contenido
+
+Todo lo que la empresa puede querer cambiar está en **`src/content/*.yaml`**. Cada archivo tiene comentarios que explican sus campos. No hace falta tocar componentes.
+
+| Archivo          | Qué contiene                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `empresa.yaml`   | Razón social, NIT, teléfono, WhatsApp, correo, dirección, cobertura, resolución, misión, visión, fotos de "Quiénes somos" |
+| `servicios.yaml` | Tarjetas de servicios                                                                                                     |
+| `flota.yaml`     | Tipos de vehículo, unidades y sus fotos                                                                                   |
+| `faq.yaml`       | Preguntas frecuentes                                                                                                      |
+| `clientes.yaml`  | Logos del carrusel de clientes                                                                                            |
+| `seguridad.yaml` | Panel de habilitación, conductores, tarjetas y certificaciones                                                            |
+
+Los datos se **validan al construir**: si algo está mal escrito (un correo inválido, un ícono que no existe, falta un campo), `pnpm build` falla y dice exactamente qué y dónde. Así un error nunca llega a publicarse.
+
+### Flota
+
+En `src/content/flota.yaml` hay un bloque por tipo de vehículo (una pestaña cada uno). Para agregar una unidad, copia una entrada de `unidades` y cambia sus datos:
+
+```yaml
+unidades:
+  - nombre: Bus 04 · Mercedes-Benz O500
+    capacidad: 42 # pasajeros sentados
+    modelo: "2023" # entre comillas
+    equipamiento: Aire acondicionado y cinturones
+    fotos: # opcional; las 4 vistas de la galería
+      frente: ../assets/flota/bus-04-frente.jpg
+      lado: ../assets/flota/bus-04-lado.jpg
+      atras: ../assets/flota/bus-04-atras.jpg
+      interior: ../assets/flota/bus-04-interior.jpg
+```
+
+Las fotos van en `src/assets/flota/` (JPG o PNG de buena resolución). El sitio genera automáticamente versiones AVIF/WebP en varios tamaños. Mientras una foto no exista, se muestra el espacio reservado con el isotipo.
+
+### Preguntas frecuentes
+
+En `src/content/faq.yaml`, cada pregunta tiene `id` (único, sin espacios), `orden`, `pregunta` y `respuesta`. La de `orden` más bajo aparece abierta.
+
+```yaml
+- id: mascotas
+  orden: 7
+  pregunta: ¿Se pueden llevar mascotas?
+  respuesta: Sí, en guacal y avisando al cotizar.
+```
+
+### Clientes
+
+1. Guarda el logo (SVG o PNG con fondo transparente) en `src/assets/clientes/`.
+2. En `src/content/clientes.yaml`, reemplaza una entrada de relleno:
+
+```yaml
+- id: colegio-ejemplo
+  orden: 1
+  nombre: Colegio Ejemplo # texto alternativo del logo
+  logo: ../assets/clientes/colegio-ejemplo.svg
+```
+
+Muestra solo logos de clientes que hayan dado su autorización.
+
+### Otras fotos
+
+- **Hero y conductor:** en `src/components/sections/Hero.astro` y `seguridad.yaml` (`conductores.imagen`).
+- **Tira de "Quiénes somos":** `empresa.yaml` → `nosotros.fotos[].imagen`.
+
+Todas usan el componente `PhotoPlaceholder`: con `image` muestra la foto optimizada; sin ella, el espacio reservado.
+
+---
+
+## 3. Publicar
+
+> **Estado actual: el despliegue automático está desactivado.** El trabajo `deploy` está comentado al final de `.github/workflows/ci.yml`; el CI solo revisa y construye. Para activarlo, descomenta ese bloque y haz la configuración inicial de abajo.
+
+Con el despliegue activado, **cada push a la rama principal (`master`) que pase todas las revisiones se publica en Cloudflare Pages.** Los pull requests y otras ramas solo se revisan, no se publican.
+
+### Configuración inicial (una sola vez)
+
+**En Cloudflare**
+
+1. **Workers & Pages → Create → Pages → Direct Upload**. Crea el proyecto (p. ej. `trans-capital`) y define como rama de producción `master`.
+2. **My Profile → API Tokens → Create Token**, plantilla personalizada con el permiso **Account → Cloudflare Pages → Edit**. Copia el token.
+3. Copia el **Account ID** (aparece en la página de inicio de Workers & Pages).
+4. Opcional: **Analytics & Logs → Web Analytics → Add a site** para obtener el token de analítica.
+
+**En GitHub** → Settings → Secrets and variables → Actions:
+
+| Tipo     | Nombre                      | Valor                                                 |
+| -------- | --------------------------- | ----------------------------------------------------- |
+| Secret   | `CLOUDFLARE_API_TOKEN`      | El token del paso 2                                   |
+| Secret   | `CLOUDFLARE_ACCOUNT_ID`     | El Account ID del paso 3                              |
+| Variable | `CLOUDFLARE_PAGES_PROJECT`  | Nombre del proyecto de Pages (p. ej. `trans-capital`) |
+| Variable | `SITE_URL`                  | Dominio definitivo, con `https://` y sin barra final  |
+| Variable | `PUBLIC_CF_ANALYTICS_TOKEN` | Token de Web Analytics (opcional)                     |
+
+Mientras `CLOUDFLARE_PAGES_PROJECT` no exista, el workflow revisa todo pero se salta el despliegue.
+
+### Dominio propio
+
+1. En el proyecto de Pages → **Custom domains**, agrega el dominio y su `www`.
+2. Actualiza la variable `SITE_URL` en GitHub y vuelve a desplegar (push o **Actions → CI → Run workflow**).
+3. **Redirección `www` → sin `www`:** el archivo `_redirects` de Pages no puede redirigir entre dominios. En Cloudflare ve a **Rules → Redirect Rules → Create rule**, plantilla **"Redirect from WWW to root"**: hostname igual a `www.[DOMINIO]` → redirección **301** dinámica a `concat("https://[DOMINIO]", http.request.uri.path)`, conservando la query string.
+
+### Qué revisa el CI (`.github/workflows/ci.yml`)
+
+En cada push y pull request:
+
+1. `pnpm install --frozen-lockfile`
+2. Formato (`format:check`), `lint` y `astro check`
+3. `pnpm build`
+4. **Lighthouse CI** sobre `/` y `/politica-de-privacidad` (3 corridas). Falla si baja de: rendimiento 90, accesibilidad 95, buenas prácticas 95, SEO 95. Los reportes quedan como artefacto `lighthouse` en la ejecución.
+5. Si todo pasa y es la rama principal: despliegue a Cloudflare Pages.
+
+**Dependabot** abre cada lunes PRs agrupados con actualizaciones de dependencias y de GitHub Actions. TypeScript se mantiene en 6.0.x hasta que las herramientas soporten la 7.
+
+---
+
+## 4. Referencia técnica
+
+### Estructura
 
 ```text
+.github/             CI (workflows/ci.yml) y Dependabot
 design/              Diseño aprobado (solo referencia, no se publica)
-  referencia-diseno.dc.html
-  logos/             SVG originales del logo e isotipo
-  capturas/          Capturas del diseño (opcional)
 public/              Archivos servidos tal cual (favicon, imágenes OG, _headers, _redirects)
 scripts/             Utilidades manuales (generar imágenes de marca)
 src/
   assets/            Logos e imágenes procesadas por astro:assets
-  components/        Componentes Astro (secciones y piezas reutilizables)
-  content/           Datos editables en YAML (empresa, servicios, flota, FAQ, clientes, seguridad)
-  icons/             Íconos SVG propios para astro-icon (si hacen falta)
-  layouts/           Plantillas de página
-  pages/             Rutas del sitio
+  components/
+    sections/        Las secciones de la landing
+    ui/              Piezas reutilizables (Button, Section, PhotoPlaceholder…)
+  content/           Datos editables en YAML
+  content.config.ts  Esquemas que validan el contenido
+  layouts/           Plantilla base (head, nav, footer)
+  lib/               Acceso a datos, navegación y JSON-LD
+  pages/             Rutas: inicio, política de privacidad, 404, robots.txt
   styles/global.css  Tokens de diseño (@theme) y estilos base
 ```
 
-## Contenido editable
+### Sistema de diseño
 
-Los textos y datos que la empresa puede querer cambiar están en `src/content/*.yaml`, con comentarios que explican cada campo. Los esquemas en `src/content.config.ts` validan los datos: si algo está mal escrito (un ícono inexistente, un correo inválido, falta un campo), `pnpm build` falla y dice exactamente qué y dónde.
-
-Lo que falta por entregar está en [`PENDIENTES.md`](PENDIENTES.md).
-
-## Sistema de diseño
-
-Los tokens del diseño están en [`src/styles/global.css`](src/styles/global.css) dentro de `@theme`. Tailwind los convierte en utilidades, así que **no se usan valores sueltos** en los componentes:
+Los tokens están en [`src/styles/global.css`](src/styles/global.css) dentro de `@theme`. Tailwind los convierte en utilidades, así que **no se usan valores sueltos** en los componentes:
 
 - **Colores:** `bg-action`, `text-brand`, `bg-deep`, `bg-tint`, `bg-panel`, `text-muted`, `border-line`…
 - **Espaciado:** `px-page` (borde de página), `px-inset` (margen interno), `pt-section` (entre secciones), `py-panel`, `gap-heading`, `p-card`, `gap-gutter`.
@@ -58,34 +193,24 @@ Los tokens del diseño están en [`src/styles/global.css`](src/styles/global.css
 - **Tipografía:** `font-display` (Manrope) y `font-sans` (Inter), con tamaños `text-display-hero`, `text-display-section`, etc.
 - **Breakpoint del nav:** `nav:` (960 px).
 
-Íconos: [Lucide](https://lucide.dev) vía `astro-icon` → `<Icon name="lucide:message-circle" />`.
-Fuentes: Manrope e Inter alojadas en el sitio con Fontsource (sin CDN de Google).
+Íconos: [Lucide](https://lucide.dev) vía `astro-icon` → `<Icon name="lucide:message-circle" />`. Fuentes alojadas en el sitio con Fontsource.
 
-## Variables de entorno
-
-Copia `.env.example` como `.env` para desarrollo. En producción se definen en GitHub Actions.
-
-| Variable                    | Para qué                                                                                                                                                             |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SITE_URL`                  | Dominio definitivo (`https://…`). Activa URL canónica, Open Graph, sitemap y JSON-LD con URLs. **Sin ella el sitio sale con `noindex`** y `robots.txt` bloquea todo. |
-| `PUBLIC_CF_ANALYTICS_TOKEN` | Token de Cloudflare Web Analytics. Sin él no se carga el script.                                                                                                     |
-
-## SEO y seguridad
+### SEO y seguridad
 
 - **Metadatos:** title, description, canónica, Open Graph y Twitter en [`src/components/Seo.astro`](src/components/Seo.astro).
 - **Datos estructurados:** JSON-LD `LocalBusiness` solo con datos reales, en [`src/lib/schema.ts`](src/lib/schema.ts).
 - **Sitemap** (`@astrojs/sitemap`) y **`robots.txt`** generado en [`src/pages/robots.txt.ts`](src/pages/robots.txt.ts).
-- **Encabezados de seguridad** en [`public/_headers`](public/_headers): CSP estricta (sin `unsafe-inline`), `X-Frame-Options`, `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options`, HSTS y caché larga para `/_astro/*`. La CSP permite solo el iframe de Google Maps y Cloudflare Web Analytics; si se agrega otro servicio externo, hay que añadirlo ahí.
-- **Imágenes de marca** (`og-image.png`, `logo.png`, `apple-touch-icon.png`): se generan desde `scripts/brand/` con `node scripts/generate-images.mjs` (usa Chrome o Edge instalado). Cuando haya fotos reales, se puede rediseñar la plantilla y regenerar.
+- **Encabezados** en [`public/_headers`](public/_headers): CSP estricta (sin `unsafe-inline`), `X-Frame-Options`, `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options`, HSTS y caché larga para `/_astro/*`. La CSP solo permite el iframe de Google Maps y Cloudflare Web Analytics: **si se agrega otro servicio externo, hay que añadirlo ahí.**
+- **Imágenes de marca** (`og-image.png`, `logo.png`, `apple-touch-icon.png`): se generan desde `scripts/brand/` con `node scripts/generate-images.mjs` (usa Chrome o Edge instalado).
 
-### Redirección `www` → dominio sin `www`
+### Accesibilidad y rendimiento
 
-El archivo `_redirects` de Cloudflare Pages **no puede redirigir entre dominios**. Cuando exista el dominio:
+- Contraste AA verificado en todas las combinaciones de color; foco visible en todos los controles; navegación completa con teclado.
+- Pestañas de la flota con patrón WAI-ARIA (flechas, Inicio, Fin); FAQ con `<details>` nativo.
+- Carruseles con botón de pausa; con `prefers-reduced-motion` se detienen.
+- JavaScript total ≈ 3,5 KB (menú, flota, mapa y pausa de carruseles). El resto es HTML estático.
+- Mapa de Google cargado de forma diferida; fuentes del primer pantallazo precargadas.
 
-1. En Cloudflare, agrega el dominio sin `www` y el `www` como dominios personalizados del proyecto de Pages.
-2. Ve a **Rules → Redirect Rules → Create rule**, plantilla **"Redirect from WWW to root"**.
-3. Condición: hostname igual a `www.[DOMINIO]`. Acción: redirección **301** dinámica a `concat("https://[DOMINIO]", http.request.uri.path)`, conservando la query string.
+### Stack
 
-## Stack
-
-Astro 7 (salida estática) · TypeScript estricto · Tailwind CSS 4 · astro-icon + Lucide · Fontsource · ESLint · Prettier · Cloudflare Pages · GitHub Actions.
+Astro 7 (salida estática) · TypeScript estricto · Tailwind CSS 4 · astro-icon + Lucide · Fontsource · `@astrojs/sitemap` · ESLint · Prettier · Cloudflare Pages · GitHub Actions · Lighthouse CI · Dependabot.
