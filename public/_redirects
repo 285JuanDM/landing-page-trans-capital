@@ -1,0 +1,11 @@
+# Redirecciones de Cloudflare Pages.
+# https://developers.cloudflare.com/pages/configuration/redirects/
+#
+# IMPORTANTE — www → dominio sin www:
+# El archivo _redirects de Cloudflare Pages solo admite rutas relativas; NO puede
+# redirigir entre dominios (www.ejemplo.com → ejemplo.com). Esa redirección se
+# configura en el panel de Cloudflare con una "Redirect Rule" (ver README, sección
+# "Publicar"). Cuando exista el dominio definitivo [DOMINIO], se crea allí.
+
+# Variante con barra final de la página de privacidad → URL canónica sin barra.
+/politica-de-privacidad/  /politica-de-privacidad  301

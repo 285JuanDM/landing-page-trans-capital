@@ -2,7 +2,7 @@
 
 Landing corporativa de **Trans Capital S.A.S**, transporte terrestre automotor especial en Bogotá y Sabana Norte. Sitio estático hecho con Astro y Tailwind CSS, publicado en Cloudflare Pages.
 
-> Estado: **Fase 1 — base del proyecto.** La página actual es provisional; las secciones llegan en las fases 2–4.
+> Estado: **Fase 6 — SEO y seguridad.** Falta la fase 7 (CI/CD y entrega).
 
 ## Requisitos
 
@@ -29,7 +29,8 @@ design/              Diseño aprobado (solo referencia, no se publica)
   referencia-diseno.dc.html
   logos/             SVG originales del logo e isotipo
   capturas/          Capturas del diseño (opcional)
-public/              Archivos servidos tal cual (favicon, robots, _headers…)
+public/              Archivos servidos tal cual (favicon, imágenes OG, _headers, _redirects)
+scripts/             Utilidades manuales (generar imágenes de marca)
 src/
   assets/            Logos e imágenes procesadas por astro:assets
   components/        Componentes Astro (secciones y piezas reutilizables)
@@ -59,6 +60,31 @@ Los tokens del diseño están en [`src/styles/global.css`](src/styles/global.css
 
 Íconos: [Lucide](https://lucide.dev) vía `astro-icon` → `<Icon name="lucide:message-circle" />`.
 Fuentes: Manrope e Inter alojadas en el sitio con Fontsource (sin CDN de Google).
+
+## Variables de entorno
+
+Copia `.env.example` como `.env` para desarrollo. En producción se definen en GitHub Actions.
+
+| Variable                    | Para qué                                                                                                                                                             |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`                  | Dominio definitivo (`https://…`). Activa URL canónica, Open Graph, sitemap y JSON-LD con URLs. **Sin ella el sitio sale con `noindex`** y `robots.txt` bloquea todo. |
+| `PUBLIC_CF_ANALYTICS_TOKEN` | Token de Cloudflare Web Analytics. Sin él no se carga el script.                                                                                                     |
+
+## SEO y seguridad
+
+- **Metadatos:** title, description, canónica, Open Graph y Twitter en [`src/components/Seo.astro`](src/components/Seo.astro).
+- **Datos estructurados:** JSON-LD `LocalBusiness` solo con datos reales, en [`src/lib/schema.ts`](src/lib/schema.ts).
+- **Sitemap** (`@astrojs/sitemap`) y **`robots.txt`** generado en [`src/pages/robots.txt.ts`](src/pages/robots.txt.ts).
+- **Encabezados de seguridad** en [`public/_headers`](public/_headers): CSP estricta (sin `unsafe-inline`), `X-Frame-Options`, `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options`, HSTS y caché larga para `/_astro/*`. La CSP permite solo el iframe de Google Maps y Cloudflare Web Analytics; si se agrega otro servicio externo, hay que añadirlo ahí.
+- **Imágenes de marca** (`og-image.png`, `logo.png`, `apple-touch-icon.png`): se generan desde `scripts/brand/` con `node scripts/generate-images.mjs` (usa Chrome o Edge instalado). Cuando haya fotos reales, se puede rediseñar la plantilla y regenerar.
+
+### Redirección `www` → dominio sin `www`
+
+El archivo `_redirects` de Cloudflare Pages **no puede redirigir entre dominios**. Cuando exista el dominio:
+
+1. En Cloudflare, agrega el dominio sin `www` y el `www` como dominios personalizados del proyecto de Pages.
+2. Ve a **Rules → Redirect Rules → Create rule**, plantilla **"Redirect from WWW to root"**.
+3. Condición: hostname igual a `www.[DOMINIO]`. Acción: redirección **301** dinámica a `concat("https://[DOMINIO]", http.request.uri.path)`, conservando la query string.
 
 ## Stack
 

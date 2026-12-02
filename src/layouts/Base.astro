@@ -1,5 +1,6 @@
 ---
 import "@/styles/global.css";
+import { PUBLIC_CF_ANALYTICS_TOKEN } from "astro:env/client";
 import Seo from "@/components/Seo.astro";
 import Nav from "@/components/Nav.astro";
 import Footer from "@/components/Footer.astro";
@@ -12,13 +13,20 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** Datos estructurados (schema.org) de la página. */
+  schema?: Record<string, unknown>;
 }
 
 const {
   title = "Trans Capital S.A.S — Transporte especial en Bogotá y Sabana Norte",
   description = "Transporte terrestre automotor especial para empresas, colegios y familias en Bogotá y Sabana Norte. Cotiza por WhatsApp.",
   noindex,
+  schema,
 } = Astro.props;
+
+const cfBeacon = PUBLIC_CF_ANALYTICS_TOKEN
+  ? JSON.stringify({ token: PUBLIC_CF_ANALYTICS_TOKEN })
+  : undefined;
 ---
 
 <!doctype html>
@@ -28,9 +36,18 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1a914a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
-    <Seo title={title} description={description} noindex={noindex} />
+    <Seo title={title} description={description} noindex={noindex} schema={schema} />
+    {cfBeacon && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={cfBeacon}
+      />
+    )}
   </head>
   <body id="top">
     <a

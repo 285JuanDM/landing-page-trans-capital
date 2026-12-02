@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Plantilla de la imagen Open Graph (1200×630). Se renderiza con scripts/generate-images.mjs -->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Manrope";
+        src: url("../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2")
+          format("woff2");
+        font-weight: 200 800;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+          format("woff2");
+        font-weight: 100 900;
+      }
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        background: #e7f3eb;
+        font-family: "Inter", sans-serif;
+        color: #16201b;
+        padding: 72px 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .mark {
+        position: absolute;
+        right: -60px;
+        bottom: -70px;
+        width: 520px;
+        opacity: 0.12;
+      }
+      .logo {
+        height: 64px;
+        width: auto;
+        align-self: flex-start;
+      }
+      h1 {
+        font-family: "Manrope", sans-serif;
+        font-weight: 800;
+        font-size: 72px;
+        line-height: 1.02;
+        letter-spacing: -0.04em;
+        max-width: 13ch;
+      }
+      h1 span {
+        color: #1a914a;
+      }
+      p {
+        font-size: 28px;
+        color: #3c4641;
+        font-weight: 500;
+      }
+      p b {
+        color: #157a3e;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <img class="mark" src="../../src/assets/isotipo.svg" alt="" />
+    <img class="logo" src="../../src/assets/logo.svg" alt="Trans Capital" />
+    <h1>Movemos personas. <span>Construimos confianza.</span></h1>
+    <p>Transporte especial · Bogotá y Sabana Norte · <b>Ciudad en movimiento</b></p>
+  </body>
+</html>

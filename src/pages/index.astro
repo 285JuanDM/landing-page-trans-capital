@@ -1,4 +1,5 @@
 ---
+import { SITE_URL } from "astro:env/server";
 import Base from "@/layouts/Base.astro";
 import Hero from "@/components/sections/Hero.astro";
 import Clients from "@/components/sections/Clients.astro";
@@ -9,9 +10,13 @@ import About from "@/components/sections/About.astro";
 import Location from "@/components/sections/Location.astro";
 import Faq from "@/components/sections/Faq.astro";
 import FinalCta from "@/components/sections/FinalCta.astro";
+import { getEmpresa } from "@/lib/empresa";
+import { localBusinessSchema } from "@/lib/schema";
+
+const empresa = await getEmpresa();
 ---
 
-<Base>
+<Base schema={localBusinessSchema(empresa, SITE_URL)}>
   <Hero />
   <Clients />
   <Services />

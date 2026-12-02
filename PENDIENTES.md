@@ -65,6 +65,6 @@ Todas van en `src/assets/` (JPG o PNG de buena resolución; el sitio genera AVIF
 
 ## Publicación
 
-- [ ] **Dominio definitivo** (`[DOMINIO]`): necesario para la URL canónica, el sitemap, Open Graph y la redirección de `www`.
+- [ ] **Dominio definitivo** (`[DOMINIO]`): se configura como variable `SITE_URL`. **Mientras no exista, el sitio se genera con `noindex`** y `robots.txt` bloquea todo (para no indexar una versión de prueba). También hace falta para la redirección de `www` (ver README).
 - [ ] Cuenta de **Cloudflare** (ID de cuenta y token de API para GitHub Actions) y token de **Cloudflare Web Analytics**.
 - [ ] Ubicación exacta de la oficina en Google Maps (para que el mapa embebido y "Cómo llegar" apunten al punto correcto y no a una búsqueda).
