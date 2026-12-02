@@ -56,8 +56,9 @@ const mapTitle = `Mapa: ${direccion.lugar}, ${direccion.municipio}`;
 
     <div class="relative z-10 flex w-full max-w-105 flex-col gap-4.5 rounded-card-lg bg-white p-card shadow-float">
       <img src={logo} alt={empresa.nombre} width="194" height="28" class="h-7 w-auto self-start" />
-      <dl class="flex flex-col gap-3.5">
-        <div>
+      <!-- Cada grupo dt/dd es hijo directo del <dl> (requisito de HTML y de axe). -->
+      <dl class="flex flex-wrap gap-x-8 gap-y-3.5">
+        <div class="basis-full">
           <dt class="text-xs text-muted">Dirección</dt>
           <dd class="mt-1 text-17 leading-[1.4] font-semibold">
             {direccion.lugar}
@@ -67,23 +68,21 @@ const mapTitle = `Mapa: ${direccion.lugar}, ${direccion.municipio}`;
             </span>
           </dd>
         </div>
-        <div class="flex flex-wrap gap-x-8 gap-y-3.5">
-          <div>
-            <dt class="text-xs text-muted">Teléfono y WhatsApp</dt>
-            <dd class="mt-1 text-15 font-semibold">
-              <a href={empresa.links.tel} class="text-ink no-underline hover:text-action">
-                {empresa.telefono.visible}
-              </a>
-            </dd>
-          </div>
-          <div class="min-w-0">
-            <dt class="text-xs text-muted">Correo</dt>
-            <dd class="mt-1 text-15 font-semibold break-words">
-              <a href={empresa.links.mailto} class="text-ink no-underline hover:text-action">
-                {empresa.correo}
-              </a>
-            </dd>
-          </div>
+        <div>
+          <dt class="text-xs text-muted">Teléfono y WhatsApp</dt>
+          <dd class="mt-1 text-15 font-semibold">
+            <a href={empresa.links.tel} class="text-ink no-underline hover:text-action">
+              {empresa.telefono.visible}
+            </a>
+          </dd>
+        </div>
+        <div class="min-w-0">
+          <dt class="text-xs text-muted">Correo</dt>
+          <dd class="mt-1 text-15 font-semibold break-words">
+            <a href={empresa.links.mailto} class="text-ink no-underline hover:text-action">
+              {empresa.correo}
+            </a>
+          </dd>
         </div>
       </dl>
       <div class="flex flex-wrap gap-2">
