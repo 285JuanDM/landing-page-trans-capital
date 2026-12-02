@@ -16,10 +16,15 @@ import { mainNav } from "@/lib/navigation";
 const empresa = await getEmpresa();
 ---
 
-<header data-site-nav class="group/nav pointer-events-none sticky top-0 z-30 px-page pt-2">
+<header data-site-nav class="nav-header pointer-events-none sticky top-0 z-30 px-page pt-2">
   <div class="mx-auto max-w-site px-inset">
-    <!-- La barra sobresale 16px a cada lado: así el logo y el botón quedan alineados con el contenido. -->
-    <div class="pointer-events-auto -mx-4 flex h-14 items-center justify-between gap-4 rounded-thumb px-4 transition-[background-color,box-shadow] duration-200 group-data-[open]/nav:bg-white group-data-[open]/nav:shadow-bar group-data-[scrolled]/nav:bg-white/85 group-data-[scrolled]/nav:shadow-bar group-data-[scrolled]/nav:backdrop-blur-nav">
+    <!--
+      Barra en pastilla, concéntrica con el botón: el botón (40px de alto, también pastilla)
+      queda a 8px del borde arriba, abajo y a la derecha, así las curvas son paralelas.
+      Sobresale 20px a la izquierda y 8px a la derecha: el logo y el botón quedan
+      alineados con el contenido de la página.
+    -->
+    <div class="nav-bar pointer-events-auto -mr-2 -ml-5 flex h-14 items-center justify-between gap-4 rounded-pill pr-2 pl-5">
       <a href="/#inicio" aria-label={`${empresa.nombre}, ir al inicio`} class="flex items-center">
         <img src={logo} alt="" width="194" height="28" class="block h-7 w-auto" />
       </a>
@@ -44,7 +49,7 @@ const empresa = await getEmpresa();
         aria-controls="menu-movil"
         aria-expanded="false"
         aria-label="Abrir menú"
-        class="-mr-1 flex size-10 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink nav:hidden"
+        class="flex size-10 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink nav:hidden"
       >
         <Icon name="lucide:menu" size={20} aria-hidden="true" data-icon-open />
         <Icon name="lucide:x" size={20} aria-hidden="true" data-icon-close class="hidden" />
@@ -55,7 +60,7 @@ const empresa = await getEmpresa();
       id="menu-movil"
       aria-label="Menú móvil"
       hidden
-      class="pointer-events-auto -mx-4 mt-2 flex-col rounded-card border border-line bg-white px-5 pt-2 pb-5 text-17 font-medium shadow-float [&:not([hidden])]:flex nav:hidden!"
+      class="pointer-events-auto mt-2 -mr-2 -ml-5 flex-col rounded-card border border-line bg-white px-5 pt-2 pb-5 text-17 font-medium shadow-float [&:not([hidden])]:flex nav:hidden!"
     >
       {mainNav.map((link, i) => (
         <a
@@ -81,11 +86,14 @@ const empresa = await getEmpresa();
   const toggle = header?.querySelector<HTMLButtonElement>("[data-menu-toggle]");
   const menu = header?.querySelector<HTMLElement>("#menu-movil");
 
-  // Barra: fondo al hacer scroll.
+  // Barra: el fondo, el desenfoque y la sombra aparecen de forma progresiva según el
+  // scroll (0 → 1 en los primeros 80px). La transición de --nav-p suaviza los saltos.
   if (header) {
+    const RANGE = 80;
     let ticking = false;
     const update = () => {
-      header.toggleAttribute("data-scrolled", window.scrollY > 8);
+      const progress = Math.min(Math.max(window.scrollY / RANGE, 0), 1);
+      header.style.setProperty("--nav-p", progress.toFixed(3));
       ticking = false;
     };
     window.addEventListener(
@@ -144,3 +152,31 @@ const empresa = await getEmpresa();
     });
   }
 </script>
+
+<style>
+  /* Progreso del scroll (0 = arriba, 1 = barra completa). Registrado para poder animarlo. */
+  @property --nav-p {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  .nav-header {
+    --nav-p: 0;
+    transition: --nav-p 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Con el menú móvil abierto, la barra siempre es sólida. */
+  .nav-header[data-open] {
+    --nav-p: 1 !important;
+  }
+
+  .nav-bar {
+    background-color: rgb(255 255 255 / calc(0.86 * var(--nav-p)));
+    -webkit-backdrop-filter: blur(calc(14px * var(--nav-p)));
+    backdrop-filter: blur(calc(14px * var(--nav-p)));
+    box-shadow:
+      0 0 0 1px rgb(14 42 27 / calc(0.06 * var(--nav-p))),
+      0 8px 24px rgb(14 42 27 / calc(0.08 * var(--nav-p)));
+  }
+</style>

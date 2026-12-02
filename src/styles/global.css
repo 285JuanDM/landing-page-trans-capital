@@ -99,9 +99,6 @@
   --text-lead: clamp(16px, 1.25vw, 19px);
   --text-lead--line-height: 1.6;
 
-  /* ── Efectos ───────────────────────────────────────────── */
-  --blur-nav: 10px;
-
   /* ── Espaciado (decisión aprobada) ─────────────────────── */
   --spacing-page: clamp(16px, 3vw, 32px); /* borde de página (g) */
   --spacing-inset: clamp(20px, 4vw, 64px); /* margen interno del contenido (i) */
@@ -128,9 +125,6 @@
   --radius-pill: 999px;
 
   /* ── Sombras ───────────────────────────────────────────── */
-  --shadow-nav: 0 4px 18px rgb(14 42 27 / 0.05);
-  --shadow-bar:
-    0 0 0 1px rgb(14 42 27 / 0.06), 0 8px 24px rgb(14 42 27 / 0.08); /* barra sticky al hacer scroll */
   --shadow-float: 0 12px 32px rgb(14 42 27 / 0.1);
   --shadow-pin: 0 8px 20px rgb(14 42 27 / 0.25);
   --shadow-fab: 0 10px 28px rgb(14 42 27 / 0.28);
