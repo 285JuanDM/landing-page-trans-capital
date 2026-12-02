@@ -1,0 +1,119 @@
+---
+/**
+ * Navegación principal: pastilla flotante y sticky.
+ * Desde 960px (breakpoint `nav`) muestra enlaces + CTA; por debajo, menú hamburguesa.
+ */
+import { Icon } from "astro-icon/components";
+import Button from "@/components/ui/Button.astro";
+import logo from "@/assets/logo.svg?url";
+import { getEmpresa } from "@/lib/empresa";
+import { mainNav } from "@/lib/navigation";
+
+const empresa = await getEmpresa();
+---
+
+<header data-site-nav class="sticky top-0 z-30 bg-white/88 px-page py-4 backdrop-blur-nav">
+  <div class="mx-auto max-w-page px-inset">
+    <div class="flex h-16 items-center justify-between gap-4 rounded-pill border border-line bg-white pr-2 pl-5.5 shadow-nav">
+      <a href="/#inicio" aria-label={`${empresa.nombre}, ir al inicio`} class="flex items-center">
+        <img src={logo} alt="" width="208" height="30" class="block h-7.5 w-auto" />
+      </a>
+
+      <nav aria-label="Principal" class="hidden gap-8 text-sm font-medium nav:flex">
+        {mainNav.map((link) => (
+          <a href={link.href} class="text-ink no-underline hover:text-action">
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="hidden nav:block">
+        <Button href={empresa.links.whatsapp} size="sm" whatsapp>
+          Cotizar por WhatsApp
+        </Button>
+      </div>
+
+      <button
+        type="button"
+        data-menu-toggle
+        aria-controls="menu-movil"
+        aria-expanded="false"
+        aria-label="Abrir menú"
+        class="flex size-12 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink nav:hidden"
+      >
+        <Icon name="lucide:menu" size={20} aria-hidden="true" data-icon-open />
+        <Icon name="lucide:x" size={20} aria-hidden="true" data-icon-close class="hidden" />
+      </button>
+    </div>
+
+    <nav
+      id="menu-movil"
+      aria-label="Menú móvil"
+      hidden
+      class="mt-2 flex-col rounded-panel-sm border border-line bg-white px-5 pt-2 pb-5 text-17 font-medium [&:not([hidden])]:flex nav:hidden!"
+    >
+      {mainNav.map((link, i) => (
+        <a
+          href={link.href}
+          data-menu-link
+          class:list={[
+            "py-3.5 text-ink no-underline hover:text-action",
+            i < mainNav.length - 1 && "border-b border-line-soft",
+          ]}
+        >
+          {link.label}
+        </a>
+      ))}
+      <Button href={empresa.links.whatsapp} block size="custom" class="mt-3 p-3.75">
+        Cotizar por WhatsApp
+      </Button>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-site-nav]");
+  const toggle = header?.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = header?.querySelector<HTMLElement>("#menu-movil");
+
+  if (header && toggle && menu) {
+    const iconOpen = toggle.querySelector("[data-icon-open]");
+    const iconClose = toggle.querySelector("[data-icon-close]");
+    const desktop = window.matchMedia("(min-width: 60rem)");
+
+    const setOpen = (open: boolean, { focusToggle = false } = {}) => {
+      menu.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+      iconOpen?.classList.toggle("hidden", open);
+      iconClose?.classList.toggle("hidden", !open);
+      if (!open && focusToggle) toggle.focus();
+    };
+
+    toggle.addEventListener("click", () => {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    // Cerrar al elegir un enlace.
+    menu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setOpen(false));
+    });
+
+    // Cerrar con Escape y devolver el foco al botón.
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !menu.hidden) setOpen(false, { focusToggle: true });
+    });
+
+    // Cerrar al tocar fuera del nav.
+    document.addEventListener("click", (event) => {
+      if (!menu.hidden && event.target instanceof Node && !header.contains(event.target)) {
+        setOpen(false);
+      }
+    });
+
+    // Si la pantalla crece hasta el layout de escritorio, el menú móvil se cierra.
+    desktop.addEventListener("change", (event) => {
+      if (event.matches) setOpen(false);
+    });
+  }
+</script>

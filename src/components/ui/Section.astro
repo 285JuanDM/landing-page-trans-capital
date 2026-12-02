@@ -1,0 +1,61 @@
+---
+/**
+ * Sección con el sistema de espaciado aprobado.
+ *
+ *   borde de página (px-page) → ancho máximo (max-w-page) → margen interno (px-inset)
+ *
+ * Con `tone`, el contenido va dentro de un panel cuyo borde queda alineado con el
+ * margen del contenido del resto de secciones, a cualquier ancho de pantalla.
+ * Con `bleed`, se omite el margen interno (para tiras que van de borde a borde del
+ * contenedor; las filas internas aplican `px-inset` por su cuenta).
+ */
+import type { HTMLAttributes } from "astro/types";
+
+type Spacing = "section" | "heading" | "panel" | "none";
+type Tone = "panel" | "tint" | "deep";
+
+interface Props extends HTMLAttributes<"section"> {
+  /** Espacio superior: entre secciones (por defecto), corto (título→contenido), de panel o ninguno. */
+  spacing?: Spacing;
+  tone?: Tone;
+  bleed?: boolean;
+  /** Clases del contenedor que recibe el contenido (el panel, si hay `tone`). */
+  innerClass?: string;
+}
+
+const {
+  spacing = "section",
+  tone,
+  bleed = false,
+  innerClass,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const spacingClass: Record<Spacing, string> = {
+  section: "pt-section",
+  heading: "pt-heading",
+  panel: "pt-panel",
+  none: "",
+};
+
+const toneClass: Record<Tone, string> = {
+  panel: "bg-panel",
+  tint: "bg-tint",
+  deep: "bg-deep text-white",
+};
+---
+
+<section class:list={["px-page", spacingClass[spacing], className]} {...rest}>
+  {tone ? (
+    <div class="mx-auto max-w-page px-inset">
+      <div class:list={["rounded-panel px-inset py-panel", toneClass[tone], innerClass]}>
+        <slot />
+      </div>
+    </div>
+  ) : (
+    <div class:list={["mx-auto max-w-page", !bleed && "px-inset", innerClass]}>
+      <slot />
+    </div>
+  )}
+</section>

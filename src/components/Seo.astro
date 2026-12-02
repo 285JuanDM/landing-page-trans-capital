@@ -1,0 +1,30 @@
+---
+/**
+ * Metadatos de la página. Base de la Fase 2; en la Fase 6 se completa con
+ * imagen Open Graph y JSON-LD.
+ */
+interface Props {
+  title: string;
+  description: string;
+  /** Evita que la página se indexe (p. ej. páginas de prueba). */
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+
+// La URL canónica solo se emite cuando `site` esté definido (dominio pendiente).
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+{canonical && <link rel="canonical" href={canonical} />}
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="es_CO" />
+<meta property="og:site_name" content="Trans Capital S.A.S" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{canonical && <meta property="og:url" content={canonical} />}
+<meta name="twitter:card" content="summary_large_image" />

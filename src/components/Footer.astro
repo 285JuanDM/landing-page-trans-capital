@@ -1,0 +1,78 @@
+---
+import { Icon } from "astro-icon/components";
+import logoBlanco from "@/assets/logo-blanco.svg?url";
+import { getEmpresa } from "@/lib/empresa";
+import { footerNav } from "@/lib/navigation";
+
+const empresa = await getEmpresa();
+const year = new Date().getFullYear();
+const linkClass = "text-on-deep no-underline hover:text-white";
+---
+
+<footer class="mt-section bg-deep px-page pt-panel pb-7 text-on-deep">
+  <div class="mx-auto flex max-w-page flex-col gap-12 px-inset">
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-10">
+      <div class="flex flex-col gap-4">
+        <img
+          src={logoBlanco}
+          alt={empresa.nombre}
+          width="236"
+          height="34"
+          class="h-8.5 w-auto self-start"
+        />
+        <p class="text-13 leading-[1.8]">
+          {empresa.razonSocial}
+          <br />
+          NIT {empresa.nit}
+          <br />
+          Resolución de habilitación {empresa.habilitacion.resolucion}
+        </p>
+      </div>
+
+      <nav aria-label="Pie de página" class="flex flex-col gap-3 text-sm">
+        <h2 class="text-13 font-bold text-white">Empresa</h2>
+        {footerNav.map((link) => (
+          <a href={link.href} class={linkClass}>
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="flex flex-col gap-3 text-sm">
+        <h2 class="text-13 font-bold text-white">Contacto</h2>
+        <a href={empresa.links.whatsapp} target="_blank" rel="noopener" class={linkClass}>
+          {empresa.telefono.visible}
+        </a>
+        <a href={empresa.links.mailto} class={linkClass}>
+          {empresa.correo}
+        </a>
+        <span>
+          {empresa.direccion.lugar}, {empresa.direccion.municipio}
+        </span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap justify-between gap-3 border-t border-deep-line pt-5.5 text-13 max-nav:pb-20">
+      <p>
+        © {year} {empresa.razonSocial}. Todos los derechos reservados.
+      </p>
+      <div class="flex flex-wrap gap-5">
+        <a href="/politica-de-privacidad" class="text-on-deep underline hover:text-white">
+          Política de privacidad
+        </a>
+        <a
+          href="/politica-de-privacidad#tratamiento-de-datos"
+          class="text-on-deep underline hover:text-white"
+        >
+          Tratamiento de datos
+        </a>
+        <a
+          href="#top"
+          class="inline-flex items-center gap-1.5 text-on-deep underline hover:text-white"
+        >
+          Volver arriba <Icon name="lucide:arrow-up" size={14} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

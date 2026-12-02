@@ -1,0 +1,66 @@
+---
+/**
+ * Botón-enlace en pastilla. Todos los CTA de la página son enlaces (WhatsApp, mapas),
+ * por eso siempre se renderiza un <a>.
+ */
+import type { HTMLAttributes } from "astro/types";
+import { Icon } from "astro-icon/components";
+
+type Variant = "primary" | "outline" | "light";
+type Size = "sm" | "md" | "lg" | "custom";
+
+interface Props extends Omit<HTMLAttributes<"a">, "href"> {
+  href: string;
+  variant?: Variant;
+  size?: Size;
+  /** Muestra el ícono de WhatsApp (Lucide `message-circle`) antes del texto. */
+  whatsapp?: boolean;
+  /** Abre en pestaña nueva. Por defecto: sí para URLs absolutas. */
+  external?: boolean;
+  block?: boolean;
+}
+
+const {
+  href,
+  variant = "primary",
+  size = "md",
+  whatsapp = false,
+  external = /^https?:\/\//.test(href),
+  block = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const variants: Record<Variant, string> = {
+  primary: "bg-action text-white hover:bg-action-hover hover:text-white",
+  outline: "border-[1.5px] border-action text-action hover:bg-tint hover:text-action",
+  light: "bg-white text-deep hover:bg-tint hover:text-deep",
+};
+
+// El botón con borde resta 1px de padding para medir igual que el relleno (como en el diseño).
+// `custom` no aplica tamaño: lo define quien lo usa vía `class`.
+const sizes: Record<Size, string> = {
+  sm: variant === "outline" ? "gap-2 px-4.25 py-3 text-sm" : "gap-2 px-5 py-3.25 text-sm",
+  md: "gap-2.5 px-6.5 py-4 text-15",
+  lg: "gap-2.5 px-7 py-4.5 text-base",
+  custom: "",
+};
+
+const iconSize = size === "lg" ? 20 : 18;
+---
+
+<a
+  href={href}
+  class:list={[
+    "items-center justify-center rounded-pill font-semibold no-underline transition-colors duration-150",
+    block ? "flex w-full" : "inline-flex",
+    variants[variant],
+    sizes[size],
+    className,
+  ]}
+  {...(external ? { target: "_blank", rel: "noopener" } : {})}
+  {...rest}
+>
+  {whatsapp && <Icon name="lucide:message-circle" size={iconSize} aria-hidden="true" />}
+  <slot />
+</a>

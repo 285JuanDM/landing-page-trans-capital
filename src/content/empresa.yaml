@@ -1,0 +1,49 @@
+# Datos de la empresa. Una sola entrada: `trans-capital`.
+# Todo lo que aparece entre [CORCHETES] es un dato pendiente (ver PENDIENTES.md).
+
+trans-capital:
+  nombre: Trans Capital
+  razonSocial: Trans Capital S.A.S
+  nit: 901073796-5
+  fundacion: 2017
+  eslogan: Ciudad en movimiento
+
+  telefono:
+    visible: +57 315 540 4392
+    e164: "+573155404392"
+
+  whatsapp:
+    numero: "573155404392" # solo dígitos, con indicativo de país
+    mensaje: Hola, quiero cotizar un servicio de transporte
+
+  correo: transcapitalsas@gmail.com
+
+  direccion:
+    lugar: Centro Empresarial Metropolitano
+    municipio: Cota
+    departamento: Cundinamarca
+
+  cobertura:
+    resumen: Bogotá y Sabana Norte
+    municipios: [Chía, Cajicá, Zipaquirá, Sopó, Tocancipá, Cota, Tenjo, Tabio]
+
+  habilitacion:
+    resolucion: "[N.º RESOLUCIÓN]"
+    fecha: "[FECHA RESOLUCIÓN]"
+    entidad: "[ENTIDAD QUE OTORGÓ]"
+
+  nosotros:
+    parrafo: >-
+      Somos una empresa de transporte especial que lleva a empresas, colegios y familias por
+      Bogotá y Sabana Norte, con buses, microbuses y busetas propios y un equipo de conductores,
+      coordinadores y personal de mantenimiento.
+    mision: "[MISIÓN REAL EN UNA O DOS FRASES]"
+    vision: "[VISIÓN REAL EN UNA O DOS FRASES]"
+    # Tira de fotos de "Quiénes somos". Cuando lleguen, agrega `imagen: ../assets/fotos/archivo.jpg`.
+    fotos:
+      - etiqueta: equipo de trabajo
+      - etiqueta: conductores
+      - etiqueta: oficina
+      - etiqueta: flota en patio
+      - etiqueta: mantenimiento
+      - etiqueta: servicio en evento

@@ -1,0 +1,47 @@
+---
+/**
+ * Etiqueta (eyebrow) + título de sección.
+ * El título se pasa por `title` o por el slot `title` (para partes en otro color).
+ */
+type Size = "section" | "about" | "cta" | "hero";
+
+interface Props {
+  id: string;
+  eyebrow?: string;
+  title?: string;
+  as?: "h1" | "h2";
+  size?: Size;
+  align?: "start" | "center";
+  /** Clases extra del título (p. ej. un `max-w-[15ch]`). */
+  titleClass?: string;
+  class?: string;
+}
+
+const {
+  id,
+  eyebrow,
+  title,
+  as: Tag = "h2",
+  size = "section",
+  align = "start",
+  titleClass,
+  class: className,
+} = Astro.props;
+
+const sizeClass: Record<Size, string> = {
+  hero: "text-display-hero",
+  about: "text-display-about",
+  cta: "text-display-cta",
+  section: "text-display-section",
+};
+---
+
+<div
+  class:list={["flex flex-col gap-4", align === "center" && "items-center text-center", className]}
+>
+  {eyebrow && <span class="text-eyebrow text-action uppercase">{eyebrow}</span>}
+  <Tag id={id} class:list={["font-display font-extrabold text-ink", sizeClass[size], titleClass]}>
+    {title}
+    <slot name="title" />
+  </Tag>
+</div>
