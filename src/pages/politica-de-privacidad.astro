@@ -1,0 +1,366 @@
+---
+/**
+ * Política de privacidad y tratamiento de datos personales (Ley 1581 de 2012,
+ * Decreto 1377 de 2013, compilado en el Decreto Único 1074 de 2015).
+ *
+ * ⚠️ BORRADOR: la estructura sigue la ley; todo lo que está entre [CORCHETES]
+ * debe completarlo la empresa y el documento debe revisarlo un abogado.
+ */
+import Base from "@/layouts/Base.astro";
+import Section from "@/components/ui/Section.astro";
+import { getEmpresa } from "@/lib/empresa";
+
+const empresa = await getEmpresa();
+const { direccion } = empresa;
+
+const indice = [
+  ["responsable", "Responsable del tratamiento"],
+  ["marco-legal", "Marco legal"],
+  ["definiciones", "Definiciones"],
+  ["principios", "Principios"],
+  ["tratamiento-de-datos", "Tratamiento de datos y finalidades"],
+  ["sitio-web", "Datos en este sitio web"],
+  ["menores", "Datos de niñas, niños y adolescentes"],
+  ["derechos", "Derechos de los titulares"],
+  ["autorizacion", "Autorización"],
+  ["consultas-reclamos", "Consultas y reclamos"],
+  ["seguridad", "Seguridad de la información"],
+  ["transferencias", "Transferencia y transmisión"],
+  ["vigencia", "Vigencia"],
+];
+---
+
+<Base
+  title={`Política de privacidad y tratamiento de datos — ${empresa.razonSocial}`}
+  description={`Política de tratamiento de datos personales de ${empresa.razonSocial} conforme a la Ley 1581 de 2012.`}
+>
+  <Section spacing="panel" aria-labelledby="h-politica" innerClass="flex flex-col gap-heading">
+    <header class="flex max-w-[48rem] flex-col gap-4">
+      <span class="text-eyebrow text-action uppercase">Legal</span>
+      <h1 id="h-politica" class="font-display text-display-section font-extrabold">
+        Política de privacidad y tratamiento de datos personales
+      </h1>
+      <p class="text-17 text-muted">
+        {empresa.razonSocial} · NIT {empresa.nit} · Última actualización: [FECHA DE PUBLICACIÓN]
+      </p>
+      <p class="rounded-card bg-tint p-card text-15 text-ink-strong">
+        <strong>[BORRADOR]</strong> Este documento está pendiente de completarse por la empresa y de
+        revisión legal antes de su publicación definitiva.
+      </p>
+    </header>
+
+    <div class="flex flex-wrap items-start gap-x-16 gap-y-10">
+      <nav
+        aria-label="Contenido de la política"
+        class="flex-[1_1_240px] rounded-card bg-panel p-card text-sm xl:sticky xl:top-30"
+      >
+        <h2 class="mb-3 font-display text-base font-bold">Contenido</h2>
+        <ol class="flex list-decimal flex-col gap-2 pl-5 text-muted marker:text-action">
+          {indice.map(([id, label]) => (
+            <li>
+              <a href={`#${id}`} class="text-muted no-underline hover:text-action">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <article class="legal min-w-0 flex-[3_1_560px]">
+        <section id="responsable">
+          <h2>1. Responsable del tratamiento</h2>
+          <dl>
+            <dt>Razón social</dt>
+            <dd>{empresa.razonSocial}</dd>
+            <dt>NIT</dt>
+            <dd>{empresa.nit}</dd>
+            <dt>Domicilio</dt>
+            <dd>
+              {direccion.lugar}, {direccion.municipio}, {direccion.departamento}
+            </dd>
+            <dt>Correo electrónico</dt>
+            <dd>
+              <a href={empresa.links.mailto}>{empresa.correo}</a>
+            </dd>
+            <dt>Teléfono y WhatsApp</dt>
+            <dd>
+              <a href={empresa.links.tel}>{empresa.telefono.visible}</a>
+            </dd>
+          </dl>
+        </section>
+
+        <section id="marco-legal">
+          <h2>2. Marco legal</h2>
+          <p>
+            Esta política se expide en cumplimiento del artículo 15 de la Constitución Política de
+            Colombia, la Ley Estatutaria 1581 de 2012 y el Decreto 1377 de 2013, compilado en el
+            Decreto Único Reglamentario 1074 de 2015, y demás normas que los modifiquen o
+            complementen.
+          </p>
+        </section>
+
+        <section id="definiciones">
+          <h2>3. Definiciones</h2>
+          <p>Para efectos de esta política, y según el artículo 3 de la Ley 1581 de 2012:</p>
+          <ul>
+            <li>
+              <strong>Autorización:</strong> consentimiento previo, expreso e informado del titular
+              para llevar a cabo el tratamiento de sus datos personales.
+            </li>
+            <li>
+              <strong>Base de datos:</strong> conjunto organizado de datos personales que sea objeto
+              de tratamiento.
+            </li>
+            <li>
+              <strong>Dato personal:</strong> cualquier información vinculada o que pueda asociarse
+              a una o varias personas naturales determinadas o determinables.
+            </li>
+            <li>
+              <strong>Encargado del tratamiento:</strong> persona que realiza el tratamiento de
+              datos personales por cuenta del responsable.
+            </li>
+            <li>
+              <strong>Responsable del tratamiento:</strong> persona que decide sobre la base de
+              datos y/o el tratamiento de los datos.
+            </li>
+            <li>
+              <strong>Titular:</strong> persona natural cuyos datos personales son objeto de
+              tratamiento.
+            </li>
+            <li>
+              <strong>Tratamiento:</strong> cualquier operación sobre datos personales, como la
+              recolección, almacenamiento, uso, circulación o supresión.
+            </li>
+          </ul>
+        </section>
+
+        <section id="principios">
+          <h2>4. Principios</h2>
+          <p>
+            {empresa.razonSocial} aplica los principios del artículo 4 de la Ley 1581 de 2012:
+            legalidad, finalidad, libertad, veracidad o calidad, transparencia, acceso y circulación
+            restringida, seguridad y confidencialidad.
+          </p>
+        </section>
+
+        <section id="tratamiento-de-datos">
+          <h2>5. Tratamiento de datos y finalidades</h2>
+          <p>
+            <strong>Datos que recolectamos:</strong> [LISTAR LOS DATOS QUE LA EMPRESA RECOLECTA DE
+            CLIENTES, PASAJEROS, CONDUCTORES, EMPLEADOS Y PROVEEDORES].
+          </p>
+          <p>
+            <strong>Finalidades del tratamiento:</strong>
+          </p>
+          <ul>
+            <li>[FINALIDAD 1: p. ej. elaborar cotizaciones y contratos de transporte].</li>
+            <li>[FINALIDAD 2].</li>
+            <li>[FINALIDAD 3].</li>
+          </ul>
+          <p>
+            <strong>Tratamiento al que serán sometidos:</strong> [DESCRIBIR CÓMO SE RECOLECTAN,
+            ALMACENAN, USAN Y SUPRIMEN LOS DATOS].
+          </p>
+        </section>
+
+        <section id="sitio-web">
+          <h2>6. Datos en este sitio web</h2>
+          <ul>
+            <li>Este sitio no tiene formularios ni crea cuentas de usuario.</li>
+            <li>
+              Al usar los botones de WhatsApp, la conversación ocurre en WhatsApp, un servicio de un
+              tercero con sus propias políticas de privacidad. Los datos que nos envíes por ese
+              medio se tratan según esta política.
+            </li>
+            <li>
+              El mapa de la sección "Ubicación" es un servicio de Google Maps, que puede usar
+              cookies propias al cargarse.
+            </li>
+            <li>[CONFIRMAR HERRAMIENTA DE ANALÍTICA DEL SITIO Y SI USA COOKIES].</li>
+          </ul>
+        </section>
+
+        <section id="menores">
+          <h2>7. Datos de niñas, niños y adolescentes</h2>
+          <p>
+            En el tratamiento de datos de menores de edad, por ejemplo en rutas escolares, se
+            respetará el interés superior de las niñas, niños y adolescentes y sus derechos
+            fundamentales, conforme al artículo 7 de la Ley 1581 de 2012. [DESCRIBIR QUÉ DATOS DE
+            MENORES SE TRATAN Y CÓMO SE OBTIENE LA AUTORIZACIÓN DE SU REPRESENTANTE LEGAL].
+          </p>
+        </section>
+
+        <section id="derechos">
+          <h2>8. Derechos de los titulares</h2>
+          <p>Según el artículo 8 de la Ley 1581 de 2012, el titular tiene derecho a:</p>
+          <ul>
+            <li>Conocer, actualizar y rectificar sus datos personales.</li>
+            <li>Solicitar prueba de la autorización otorgada, salvo cuando la ley no la exija.</li>
+            <li>Ser informado, previa solicitud, del uso que se ha dado a sus datos.</li>
+            <li>
+              Presentar quejas ante la Superintendencia de Industria y Comercio por infracciones a
+              la ley.
+            </li>
+            <li>
+              Revocar la autorización y/o solicitar la supresión de sus datos cuando no se respeten
+              los principios, derechos y garantías constitucionales y legales.
+            </li>
+            <li>
+              Acceder en forma gratuita a sus datos personales que hayan sido objeto de tratamiento.
+            </li>
+          </ul>
+        </section>
+
+        <section id="autorizacion">
+          <h2>9. Autorización</h2>
+          <p>
+            El tratamiento de datos personales requiere la autorización previa, expresa e informada
+            del titular, salvo en los casos exceptuados por el artículo 10 de la Ley 1581 de 2012.
+            [DESCRIBIR LOS MEDIOS POR LOS QUE LA EMPRESA OBTIENE Y CONSERVA LA AUTORIZACIÓN].
+          </p>
+        </section>
+
+        <section id="consultas-reclamos">
+          <h2>10. Consultas y reclamos</h2>
+          <p>
+            <strong>Área responsable:</strong> [ÁREA O PERSONA RESPONSABLE DE ATENDER PETICIONES,
+            CONSULTAS Y RECLAMOS].
+          </p>
+          <p>
+            <strong>Canales:</strong> correo <a href={empresa.links.mailto}>{empresa.correo}</a>,
+            teléfono
+            <a href={empresa.links.tel}>{empresa.telefono.visible}</a> o en nuestra oficina en
+            {direccion.lugar}, {direccion.municipio}.
+          </p>
+          <h3>Consultas</h3>
+          <p>
+            Se atenderán en un término máximo de diez (10) días hábiles desde su recibo. Si no es
+            posible, se informará al interesado el motivo y la fecha de respuesta, que no podrá
+            superar cinco (5) días hábiles adicionales (artículo 14 de la Ley 1581 de 2012).
+          </p>
+          <h3>Reclamos</h3>
+          <p>
+            El reclamo debe incluir la identificación del titular, la descripción de los hechos, la
+            dirección y los documentos que se quieran hacer valer. Se atenderá en un término máximo
+            de quince (15) días hábiles desde su recibo, prorrogable hasta por ocho (8) días hábiles
+            adicionales informando el motivo (artículo 15 de la Ley 1581 de 2012).
+          </p>
+          <p>
+            El titular solo podrá elevar queja ante la Superintendencia de Industria y Comercio una
+            vez haya agotado el trámite de consulta o reclamo ante {empresa.razonSocial} (artículo
+            16).
+          </p>
+        </section>
+
+        <section id="seguridad">
+          <h2>11. Seguridad de la información</h2>
+          <p>
+            {empresa.razonSocial} adopta las medidas técnicas, humanas y administrativas necesarias
+            para proteger los datos personales y evitar su adulteración, pérdida, consulta, uso o
+            acceso no autorizado. [DESCRIBIR MEDIDAS PRINCIPALES, SI SE DESEA].
+          </p>
+        </section>
+
+        <section id="transferencias">
+          <h2>12. Transferencia y transmisión de datos</h2>
+          <p>
+            [INDICAR SI LOS DATOS SE COMPARTEN CON TERCEROS, ENCARGADOS O SE ENVÍAN FUERA DE
+            COLOMBIA, Y CON QUÉ FINALIDAD. SI NO SE HACE, INDICARLO].
+          </p>
+        </section>
+
+        <section id="vigencia">
+          <h2>13. Vigencia</h2>
+          <p>
+            Esta política rige a partir del [FECHA DE ENTRADA EN VIGENCIA]. Las bases de datos
+            tendrán una vigencia de [PERIODO] o el tiempo necesario para cumplir las finalidades
+            descritas. Cualquier cambio sustancial se comunicará oportunamente a los titulares.
+          </p>
+        </section>
+      </article>
+    </div>
+  </Section>
+</Base>
+
+<style>
+  .legal {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    max-width: 46rem;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--color-ink-strong);
+  }
+
+  .legal :global(section) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .legal :global(h2) {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+
+  .legal :global(h3) {
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+
+  .legal :global(ul) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .legal :global(li::marker) {
+    color: var(--color-action);
+  }
+
+  .legal :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .legal :global(strong) {
+    color: var(--color-ink);
+  }
+
+  .legal :global(dl) {
+    display: grid;
+    grid-template-columns: minmax(8rem, max-content) 1fr;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .legal :global(dt) {
+    color: var(--color-muted);
+  }
+
+  .legal :global(dd) {
+    font-weight: 600;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 30rem) {
+    .legal :global(dl) {
+      grid-template-columns: 1fr;
+      gap: 0.125rem;
+    }
+
+    .legal :global(dd) {
+      margin-bottom: 0.625rem;
+    }
+  }
+</style>

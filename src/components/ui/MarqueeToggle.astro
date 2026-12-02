@@ -1,0 +1,51 @@
+---
+/**
+ * Botón para pausar / reanudar un marquee (WCAG 2.2.2: contenido en movimiento
+ * de más de 5 s debe poder detenerse). Se oculta si el usuario pidió menos
+ * movimiento, porque en ese caso el marquee ya está quieto.
+ */
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  /** id del elemento `.marquee` que controla. */
+  controls: string;
+  /** Qué se pausa, para la etiqueta accesible (p. ej. "logos de clientes"). */
+  what: string;
+  class?: string;
+}
+
+const { controls, what, class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  data-marquee-toggle
+  aria-controls={controls}
+  class:list={[
+    "inline-flex cursor-pointer items-center gap-1.5 rounded-pill px-2.5 py-1.5 text-xs text-muted hover:bg-panel hover:text-action motion-reduce:hidden",
+    className,
+  ]}
+>
+  <Icon name="lucide:pause" size={14} aria-hidden="true" data-icon-pause />
+  <Icon name="lucide:play" size={14} aria-hidden="true" data-icon-play class="hidden" />
+  <span data-label>Pausar animación</span>
+  <span class="sr-only">&nbsp;de {what}</span>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-marquee-toggle]").forEach((button) => {
+    const target = document.getElementById(button.getAttribute("aria-controls") ?? "");
+    if (!target) return;
+    const label = button.querySelector("[data-label]");
+    const iconPause = button.querySelector("[data-icon-pause]");
+    const iconPlay = button.querySelector("[data-icon-play]");
+
+    button.addEventListener("click", () => {
+      const paused = !target.hasAttribute("data-paused");
+      target.toggleAttribute("data-paused", paused);
+      if (label) label.textContent = paused ? "Reanudar animación" : "Pausar animación";
+      iconPause?.classList.toggle("hidden", paused);
+      iconPlay?.classList.toggle("hidden", !paused);
+    });
+  });
+</script>

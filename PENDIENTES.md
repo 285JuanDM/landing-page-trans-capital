@@ -7,7 +7,16 @@ Todo lo que está en esta lista aparece en la página como un texto entre `[CORC
 - [ ] **Número de la resolución de habilitación** → `src/content/empresa.yaml` (`habilitacion.resolucion`). Se ve en el hero, el panel de Seguridad y el footer.
 - [ ] **Fecha de la resolución** → `empresa.yaml` (`habilitacion.fecha`).
 - [ ] **Entidad que otorgó la habilitación** (p. ej. Ministerio de Transporte / Superintendencia) → `empresa.yaml` (`habilitacion.entidad`).
-- [ ] **Política de privacidad y tratamiento de datos** (Ley 1581 de 2012): responsable, finalidades, canal de consultas y reclamos, fecha de vigencia. La página `/politica-de-privacidad` se crea en la fase 5 con placeholders.
+- [ ] **Política de privacidad y tratamiento de datos** (Ley 1581 de 2012) → `src/pages/politica-de-privacidad.astro`. La estructura legal ya está; falta que la empresa complete:
+  - Fecha de publicación y fecha de entrada en vigencia.
+  - Datos que recolecta (clientes, pasajeros, conductores, empleados, proveedores) y **finalidades** del tratamiento.
+  - Cómo se tratan los datos de **menores** (rutas escolares) y cómo se obtiene la autorización de sus representantes.
+  - Medios para obtener y conservar la **autorización**.
+  - **Área o persona responsable** de consultas y reclamos.
+  - Si comparte datos con terceros o fuera de Colombia (transferencia / transmisión).
+  - Vigencia de las bases de datos.
+  - Herramienta de analítica del sitio y si usa cookies.
+  - **Revisión por un abogado** antes de publicar (y quitar el aviso de `[BORRADOR]`).
 
 ## Quiénes somos
 

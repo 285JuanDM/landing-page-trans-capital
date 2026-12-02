@@ -6,7 +6,7 @@ import { footerNav } from "@/lib/navigation";
 
 const empresa = await getEmpresa();
 const year = new Date().getFullYear();
-const linkClass = "text-on-deep no-underline hover:text-white";
+const linkClass = "py-0.5 text-on-deep no-underline hover:text-white";
 ---
 
 <footer class="mt-section bg-deep px-page pt-panel pb-7 text-on-deep">
@@ -29,7 +29,7 @@ const linkClass = "text-on-deep no-underline hover:text-white";
         </p>
       </div>
 
-      <nav aria-label="Pie de página" class="flex flex-col gap-3 text-sm">
+      <nav aria-label="Pie de página" class="flex flex-col gap-2 text-sm">
         <h2 class="text-13 font-bold text-white">Empresa</h2>
         {footerNav.map((link) => (
           <a href={link.href} class={linkClass}>
@@ -38,7 +38,7 @@ const linkClass = "text-on-deep no-underline hover:text-white";
         ))}
       </nav>
 
-      <div class="flex flex-col gap-3 text-sm">
+      <div class="flex flex-col gap-2 text-sm">
         <h2 class="text-13 font-bold text-white">Contacto</h2>
         <a href={empresa.links.whatsapp} target="_blank" rel="noopener" class={linkClass}>
           {empresa.telefono.visible}
@@ -57,18 +57,18 @@ const linkClass = "text-on-deep no-underline hover:text-white";
         © {year} {empresa.razonSocial}. Todos los derechos reservados.
       </p>
       <div class="flex flex-wrap gap-5">
-        <a href="/politica-de-privacidad" class="text-on-deep underline hover:text-white">
+        <a href="/politica-de-privacidad" class="py-0.5 text-on-deep underline hover:text-white">
           Política de privacidad
         </a>
         <a
           href="/politica-de-privacidad#tratamiento-de-datos"
-          class="text-on-deep underline hover:text-white"
+          class="py-0.5 text-on-deep underline hover:text-white"
         >
           Tratamiento de datos
         </a>
         <a
           href="#top"
-          class="inline-flex items-center gap-1.5 text-on-deep underline hover:text-white"
+          class="inline-flex items-center gap-1.5 py-0.5 text-on-deep underline hover:text-white"
         >
           Volver arriba <Icon name="lucide:arrow-up" size={14} aria-hidden="true" />
         </a>

@@ -160,6 +160,11 @@
     }
   }
 
+  /* Los anclajes (/#flota, etc.) no quedan tapados por el nav sticky (~96px). */
+  [id] {
+    scroll-margin-top: 6.5rem;
+  }
+
   body {
     @apply bg-white font-sans text-ink;
   }
@@ -247,7 +252,8 @@
   }
 
   &:hover > [data-marquee-track],
-  &:focus-within > [data-marquee-track] {
+  &:focus-within > [data-marquee-track],
+  &[data-paused] > [data-marquee-track] {
     animation-play-state: paused;
   }
 

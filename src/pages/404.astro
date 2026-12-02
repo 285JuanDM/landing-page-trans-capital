@@ -1,0 +1,36 @@
+---
+import Base from "@/layouts/Base.astro";
+import Section from "@/components/ui/Section.astro";
+import Button from "@/components/ui/Button.astro";
+import Isotipo from "@/assets/isotipo.svg";
+import { getEmpresa } from "@/lib/empresa";
+
+const empresa = await getEmpresa();
+---
+
+<Base
+  title={`Página no encontrada — ${empresa.razonSocial}`}
+  description="Página no encontrada."
+  noindex
+>
+  <Section
+    spacing="panel"
+    tone="tint"
+    aria-labelledby="h-404"
+    innerClass="flex flex-col items-center gap-5.5 text-center"
+  >
+    <Isotipo class="h-auto w-16" aria-hidden="true" />
+    <h1 id="h-404" class="font-display text-display-cta font-extrabold">
+      Esta ruta no existe.
+    </h1>
+    <p class="text-lg text-ink-strong">La página que buscas no está disponible.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <Button href="/" size="lg">
+        Volver al inicio
+      </Button>
+      <Button href={empresa.links.whatsapp} size="lg" variant="outline" whatsapp>
+        Cotizar por WhatsApp
+      </Button>
+    </div>
+  </Section>
+</Base>

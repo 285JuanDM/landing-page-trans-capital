@@ -5,6 +5,7 @@
  */
 import { Image } from "astro:assets";
 import Section from "@/components/ui/Section.astro";
+import MarqueeToggle from "@/components/ui/MarqueeToggle.astro";
 import { getClientes } from "@/lib/content";
 
 const clientes = await getClientes();
@@ -19,7 +20,12 @@ const items = Array.from({ length: repeats }, () => clientes).flat();
       Empresas y colegios que se mueven con nosotros
     </h2>
 
-    <div class="marquee w-full mask-fade-x">
+    <div
+      id="marquee-clientes"
+      role="region"
+      aria-label="Logos de clientes"
+      class="marquee w-full mask-fade-x"
+    >
       <div data-marquee-track class="animate-marquee">
         {[false, true].map((isCopy) => (
           <ul
@@ -54,5 +60,6 @@ const items = Array.from({ length: repeats }, () => clientes).flat();
         ))}
       </div>
     </div>
+    <MarqueeToggle controls="marquee-clientes" what="logos de clientes" class="-mt-4 self-end" />
   </div>
 </Section>
