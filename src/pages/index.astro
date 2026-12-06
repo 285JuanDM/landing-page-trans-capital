@@ -3,7 +3,6 @@ import { SITE_URL } from "astro:env/server";
 import Base from "@/layouts/Base.astro";
 import Hero from "@/components/sections/Hero.astro";
 import Clients from "@/components/sections/Clients.astro";
-import Services from "@/components/sections/Services.astro";
 import Fleet from "@/components/sections/Fleet.astro";
 import Safety from "@/components/sections/Safety.astro";
 import About from "@/components/sections/About.astro";
@@ -19,7 +18,6 @@ const empresa = await getEmpresa();
 <Base schema={localBusinessSchema(empresa, SITE_URL)}>
   <Hero />
   <Clients />
-  <Services />
   <Fleet />
   <Safety />
   <About />

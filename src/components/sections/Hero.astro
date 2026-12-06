@@ -1,7 +1,7 @@
 ---
 import Section from "@/components/ui/Section.astro";
 import Button from "@/components/ui/Button.astro";
-import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder.astro";
+import ServiceDeck from "@/components/ServiceDeck.astro";
 import { getEmpresa } from "@/lib/empresa";
 
 const empresa = await getEmpresa();
@@ -9,7 +9,7 @@ const empresa = await getEmpresa();
 
 <Section id="inicio" spacing="panel" aria-labelledby="h-hero">
   <!-- pt/pb: conserva el aire que ocupaban la etiqueta superior y los checks (retirados). -->
-  <div class="flex flex-col items-center gap-6 pt-10 pb-8 text-center sm:pt-16 sm:pb-12">
+  <div class="flex flex-col items-center gap-6 pt-10 pb-4 text-center sm:pt-16 sm:pb-6">
     <h1 id="h-hero" class="max-w-[21ch] font-display text-display-hero font-extrabold text-ink">
       Movemos personas. <span class="text-brand">Construimos confianza.</span>
     </h1>
@@ -24,14 +24,5 @@ const empresa = await getEmpresa();
     </Button>
   </div>
 
-  <PhotoPlaceholder
-    alt="Espacio para foto o video real de la flota en ruta"
-    label="Foto / video real · flota en ruta por la Sabana"
-    rawLabel
-    mark="lg"
-    loading="eager"
-    fetchpriority="high"
-    labelClass="bottom-5 left-5 px-3 py-2 font-medium"
-    class="mt-heading aspect-16/7 min-h-65 w-full rounded-panel"
-  />
+  <ServiceDeck />
 </Section>
