@@ -3,6 +3,8 @@
  * Ubicación con Google Maps embebido (sin API key) y carga diferida:
  * se muestra un placeholder liviano y el iframe se inyecta al acercarse a la
  * pantalla o al tocar el botón "Ver mapa interactivo".
+ * El cuadro de información de Google (arriba a la izquierda) queda recortado:
+ * el iframe se desplaza hacia arriba dentro del contenedor.
  */
 import Section from "@/components/ui/Section.astro";
 import SectionHeading from "@/components/ui/SectionHeading.astro";
@@ -32,7 +34,7 @@ const mapTitle = `Mapa: ${direccion.lugar}, ${direccion.municipio}`;
     data-map
     data-src={empresa.links.mapsEmbed}
     data-title={mapTitle}
-    class="relative flex min-h-120 items-end overflow-hidden rounded-panel bg-map p-card max-sm:pt-60"
+    class="relative flex min-h-120 items-end overflow-hidden rounded-panel bg-map p-card max-sm:pt-60 sm:items-start"
   >
     <div data-map-placeholder aria-hidden="true" class="absolute inset-0 bg-map-grid">
       <span class="absolute top-[36%] left-[62%] size-13 -rotate-45 rounded-[50%_50%_50%_0] bg-brand shadow-pin"></span>
@@ -50,7 +52,7 @@ const mapTitle = `Mapa: ${direccion.lugar}, ${direccion.municipio}`;
         title={mapTitle}
         loading="lazy"
         referrerpolicy="no-referrer-when-downgrade"
-        class="absolute inset-0 size-full border-0"
+        class="absolute inset-x-0 -top-[170px] h-[580px] w-full border-0 sm:h-[calc(100%+170px)]"
       ></iframe>
     </noscript>
 
@@ -117,7 +119,12 @@ const mapTitle = `Mapa: ${direccion.lugar}, ${direccion.municipio}`;
       iframe.title = title ?? "Mapa";
       iframe.loading = "lazy";
       iframe.referrerPolicy = "no-referrer-when-downgrade";
-      iframe.className = "absolute inset-0 size-full border-0";
+      // Sube el iframe 170px (y lo alarga lo mismo) para que el cuadro de información
+      // que Google pone arriba a la izquierda quede fuera del contenedor (overflow-hidden).
+      // Abajo se conservan los créditos de Google y los controles de zoom.
+      // En celular el alto es fijo: así el pin cae en la franja visible sobre la tarjeta.
+      iframe.className =
+        "absolute inset-x-0 -top-[170px] h-[580px] w-full border-0 sm:h-[calc(100%+170px)]";
       container.querySelector("[data-map-placeholder]")?.replaceWith(iframe);
       container.querySelector("[data-map-load]")?.remove();
       observer?.disconnect();
