@@ -102,7 +102,9 @@
   /* ── Espaciado (decisión aprobada) ─────────────────────── */
   --spacing-page: clamp(16px, 3vw, 32px); /* borde de página (g) */
   --spacing-inset: clamp(20px, 3.5vw, 56px); /* margen interno del contenido (i) */
-  --spacing-section: clamp(64px, 7vw, 112px); /* entre secciones (s) */
+  /* Entre secciones (s): bastante mayor que el espacio interno (heading/panel),
+     para que cada sección se lea como un bloque aparte. */
+  --spacing-section: clamp(88px, 10vw, 152px);
   --spacing-panel: clamp(36px, 4.5vw, 72px); /* padding vertical de paneles (p) */
   --spacing-heading: clamp(24px, 2.6vw, 36px); /* título → contenido (h) */
   --spacing-card: clamp(18px, 1.8vw, 26px); /* padding de tarjetas (c) */
