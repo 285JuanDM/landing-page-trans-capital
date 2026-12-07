@@ -4,7 +4,6 @@ import { PUBLIC_CF_ANALYTICS_TOKEN } from "astro:env/client";
 import Seo from "@/components/Seo.astro";
 import Nav from "@/components/Nav.astro";
 import Footer from "@/components/Footer.astro";
-import WhatsAppFab from "@/components/WhatsAppFab.astro";
 // Precarga de las fuentes del primer pantallazo (subconjunto latino; el resto se baja solo si hace falta).
 import manropeLatin from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
@@ -61,6 +60,5 @@ const cfBeacon = PUBLIC_CF_ANALYTICS_TOKEN
       <slot />
     </main>
     <Footer />
-    <WhatsAppFab />
   </body>
 </html>

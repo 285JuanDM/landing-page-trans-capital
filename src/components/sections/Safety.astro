@@ -18,19 +18,22 @@ const { resolucion, fecha, entidad } = empresa.habilitacion;
     eyebrow="Seguridad y respaldo"
     title="Cada recorrido cuenta con un respaldo operativo."
     align="center"
-    titleClass="max-w-[18ch]"
+    titleClass="max-w-[26ch] text-balance"
   />
 
   <div class="flex flex-col gap-gutter">
     <div class="flex flex-wrap gap-gutter">
-      <article class="flex min-h-80 flex-[1_1_380px] flex-col gap-4.5 rounded-panel-sm bg-deep p-card text-white">
-        <span
-          aria-hidden="true"
-          class="flex size-14 items-center justify-center rounded-card-sm bg-brand"
-        >
-          <Icon name="lucide:shield-check" size={28} />
-        </span>
-        <h3 class="font-display text-title-sm font-extrabold">{habilitacion.titulo}</h3>
+      {/* Alto mínimo según la pantalla: la sección completa cabe sin scroll en laptops. */}
+      <article class="flex flex-[1.25_1_380px] lg:min-h-[clamp(220px,calc(100svh-480px),320px)] flex-col gap-3.5 rounded-panel-sm bg-deep p-card text-white">
+        <div class="flex items-center gap-3.5">
+          <span
+            aria-hidden="true"
+            class="flex size-12 shrink-0 items-center justify-center rounded-tile bg-brand"
+          >
+            <Icon name="lucide:shield-check" size={24} />
+          </span>
+          <h3 class="font-display text-title-sm font-extrabold">{habilitacion.titulo}</h3>
+        </div>
         <p class="text-15 leading-[1.6] text-on-deep">
           {`Resolución ${resolucion} del ${fecha}, otorgada por ${entidad}. ${habilitacion.descripcion}`}
         </p>
@@ -45,7 +48,7 @@ const { resolucion, fecha, entidad } = empresa.habilitacion;
         alt="Foto real de un conductor de la empresa"
         image={conductores.imagen}
         sizes="(min-width: 1024px) 55vw, 100vw"
-        class="min-h-80 flex-[1.6_1_460px] rounded-panel-sm"
+        class="min-h-64 flex-[1.35_1_460px] rounded-panel-sm lg:min-h-[clamp(220px,calc(100svh-480px),320px)]"
       >
         <article class="absolute right-gutter bottom-gutter left-gutter flex flex-col gap-1 rounded-card-sm bg-white px-card py-5">
           <h3 class="font-display text-19 font-bold">{conductores.titulo}</h3>
@@ -56,10 +59,10 @@ const { resolucion, fecha, entidad } = empresa.habilitacion;
 
     <div class="flex flex-wrap gap-gutter">
       {tarjetas.map((tarjeta) => (
-        <article class="flex flex-[1_1_260px] flex-col gap-7 rounded-panel-sm bg-panel p-card">
+        <article class="flex flex-[1_1_260px] items-start gap-4 rounded-panel-sm bg-panel p-card">
           <span
             aria-hidden="true"
-            class="flex size-12 items-center justify-center rounded-tile bg-icon-bg text-action"
+            class="flex size-12 shrink-0 items-center justify-center rounded-tile bg-icon-bg text-action"
           >
             <Icon name={`lucide:${tarjeta.icono}`} size={24} />
           </span>
