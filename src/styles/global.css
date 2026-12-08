@@ -225,7 +225,9 @@
 
 /*
  * Marquee: la pista contiene la lista dos veces y se desplaza -50 %, en bucle.
- * Se pausa al pasar el mouse. Nunca muestra barras de scroll (overflow: hidden).
+ * Con JS (src/lib/marquee.ts) se puede arrastrar y lanzar con inercia; sin JS
+ * queda la animación CSS, que se pausa al pasar el mouse.
+ * Nunca muestra barras de scroll (overflow: hidden).
  */
 @utility marquee {
   /* relative: los elementos absolutos internos (p. ej. .sr-only) quedan recortados aquí. */
@@ -239,5 +241,20 @@
 
   &:hover > [data-marquee-track] {
     animation-play-state: paused;
+  }
+
+  /* Arrastre (con JS): el scroll vertical en táctil sigue funcionando. */
+  &[data-marquee-ready] {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  &[data-dragging] {
+    cursor: grabbing;
+  }
+
+  & > [data-marquee-track] {
+    will-change: transform;
   }
 }
