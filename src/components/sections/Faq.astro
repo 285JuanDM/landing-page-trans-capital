@@ -14,7 +14,12 @@ const empresa = await getEmpresa();
 const preguntas = await getFaq();
 ---
 
-<Section id="faq" aria-labelledby="h-faq" innerClass="flex flex-wrap items-start gap-x-16 gap-y-10">
+<Section
+  id="faq"
+  reveal="children"
+  aria-labelledby="h-faq"
+  innerClass="flex flex-wrap items-start gap-x-16 gap-y-10"
+>
   <SectionHeading
     id="h-faq"
     eyebrow="FAQ"
@@ -22,7 +27,7 @@ const preguntas = await getFaq();
     class="flex-[1_1_300px] xl:sticky xl:top-24"
   />
 
-  <div class="min-w-0 flex-[2_1_520px]">
+  <div class="min-w-0 flex-[2_1_520px]" data-reveal-children>
     {preguntas.map(({ data }, i) => (
       <details name="faq" open={i === 0} class="group border-b border-line">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-6.5 font-display text-19 font-bold text-ink hover:text-action [&::-webkit-details-marker]:hidden">

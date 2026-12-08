@@ -17,7 +17,12 @@ const { direccion, cobertura } = empresa;
 const mapTitle = `Mapa: ${direccion.lugar}, ${direccion.municipio}`;
 ---
 
-<Section id="ubicacion" aria-labelledby="h-ubicacion" innerClass="flex flex-col gap-heading">
+<Section
+  id="ubicacion"
+  reveal="children"
+  aria-labelledby="h-ubicacion"
+  innerClass="flex flex-col gap-heading"
+>
   <div class="flex flex-wrap items-end justify-between gap-x-16 gap-y-5">
     <SectionHeading
       id="h-ubicacion"

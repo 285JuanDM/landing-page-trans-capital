@@ -12,7 +12,12 @@ const { habilitacion, conductores, tarjetas, certificaciones } = await getSeguri
 const { resolucion, fecha, entidad } = empresa.habilitacion;
 ---
 
-<Section id="seguridad" aria-labelledby="h-seguridad" innerClass="flex flex-col gap-heading">
+<Section
+  id="seguridad"
+  reveal="children"
+  aria-labelledby="h-seguridad"
+  innerClass="flex flex-col gap-heading"
+>
   <SectionHeading
     id="h-seguridad"
     eyebrow="Seguridad y respaldo"
@@ -22,7 +27,7 @@ const { resolucion, fecha, entidad } = empresa.habilitacion;
   />
 
   <div class="flex flex-col gap-gutter">
-    <div class="flex flex-wrap gap-gutter">
+    <div class="flex flex-wrap gap-gutter" data-reveal-children>
       {/* Alto mínimo según la pantalla: la sección completa cabe sin scroll en laptops. */}
       <article class="flex flex-[1.25_1_380px] lg:min-h-[clamp(220px,calc(100svh-480px),320px)] flex-col gap-3.5 rounded-panel-sm bg-deep p-card text-white">
         <div class="flex items-center gap-3.5">
@@ -57,7 +62,7 @@ const { resolucion, fecha, entidad } = empresa.habilitacion;
       </PhotoPlaceholder>
     </div>
 
-    <div class="flex flex-wrap gap-gutter">
+    <div class="flex flex-wrap gap-gutter" data-reveal-children>
       {tarjetas.map((tarjeta) => (
         <article class="flex flex-[1_1_260px] items-start gap-4 rounded-panel-sm bg-panel p-card">
           <span

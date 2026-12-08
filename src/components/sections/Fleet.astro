@@ -18,7 +18,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const shortName = (nombre: string) => nombre.split(" · ")[0] ?? nombre;
 ---
 
-<Section id="flota" tone="panel" aria-labelledby="h-flota" innerClass="flex flex-col gap-heading">
+<Section
+  id="flota"
+  tone="panel"
+  reveal="self"
+  aria-labelledby="h-flota"
+  innerClass="flex flex-col gap-heading"
+>
   <div data-fleet class="contents">
     <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
       <div class="flex flex-[1_1_420px] flex-col gap-2.5">

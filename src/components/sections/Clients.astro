@@ -14,7 +14,7 @@ const repeats = Math.max(1, Math.ceil(MIN_ITEMS / clientes.length));
 const items = Array.from({ length: repeats }, () => clientes).flat();
 ---
 
-<Section spacing="heading" aria-labelledby="h-clientes">
+<Section spacing="heading" reveal="self" aria-labelledby="h-clientes">
   <div class="flex flex-col items-center gap-6">
     <h2 id="h-clientes" class="text-center text-lg leading-[1.4] font-normal text-muted">
       Empresas y colegios que se mueven con nosotros

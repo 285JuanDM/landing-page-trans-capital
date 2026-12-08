@@ -227,6 +227,30 @@
   );
 }
 
+/*
+ * Aparición al hacer scroll (ver src/lib/reveal.ts). Solo con `reveal-ready`
+ * en <html>: sin JS el contenido se ve siempre.
+ * Se usa animation (no transition) para no pisar las transiciones propias de
+ * cada elemento; `backwards` solo aplica el estado inicial durante el retraso.
+ */
+.reveal-ready [data-reveal]:not(.is-visible),
+.reveal-ready [data-reveal-children]:not(.is-visible) > * {
+  opacity: 0;
+}
+
+.reveal-ready [data-reveal].is-visible,
+.reveal-ready [data-reveal-children].is-visible > * {
+  animation: reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
 /* Cuadrícula del placeholder del mapa. */
 @utility bg-map-grid {
   background-image:

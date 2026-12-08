@@ -39,6 +39,17 @@ const cfBeacon = PUBLIC_CF_ANALYTICS_TOKEN
     <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     <Seo title={title} description={description} noindex={noindex} schema={schema} />
+    <!-- Activa la aparición al hacer scroll antes de pintar (sin parpadeo); sin JS no se oculta nada.
+         Si el script principal no llega a correr en 4 s, se muestra todo igual. -->
+    <script is:inline>
+      if ("IntersectionObserver" in window) {
+        const root = document.documentElement;
+        root.classList.add("reveal-ready");
+        setTimeout(() => {
+          if (!("revealInit" in root.dataset)) root.classList.remove("reveal-ready");
+        }, 4000);
+      }
+    </script>
     {cfBeacon && (
       <script
         is:inline
@@ -63,8 +74,10 @@ const cfBeacon = PUBLIC_CF_ANALYTICS_TOKEN
     <script>
       import { initMarquees } from "@/lib/marquee";
       import { initMagnetic } from "@/lib/magnetic";
+      import { initReveal } from "@/lib/reveal";
       initMarquees();
       initMagnetic();
+      initReveal();
     </script>
   </body>
 </html>

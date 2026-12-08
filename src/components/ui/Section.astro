@@ -21,6 +21,11 @@ interface Props extends HTMLAttributes<"section"> {
   bleed?: boolean;
   /** Clases del contenedor que recibe el contenido (el panel, si hay `tone`). */
   innerClass?: string;
+  /**
+   * Aparición al hacer scroll sobre el contenedor del contenido (ver src/lib/reveal.ts):
+   * "self" aparece completo; "children" aparece cada hijo en cascada.
+   */
+  reveal?: "self" | "children";
 }
 
 const {
@@ -28,9 +33,17 @@ const {
   tone,
   bleed = false,
   innerClass,
+  reveal,
   class: className,
   ...rest
 } = Astro.props;
+
+const revealAttrs =
+  reveal === "self"
+    ? { "data-reveal": "" }
+    : reveal === "children"
+      ? { "data-reveal-children": "" }
+      : {};
 
 const spacingClass: Record<Spacing, string> = {
   section: "pt-section",
@@ -49,12 +62,15 @@ const toneClass: Record<Tone, string> = {
 <section class:list={["px-page", spacingClass[spacing], className]} {...rest}>
   {tone ? (
     <div class="mx-auto max-w-site px-inset">
-      <div class:list={["rounded-panel px-inset py-panel", toneClass[tone], innerClass]}>
+      <div
+        class:list={["rounded-panel px-inset py-panel", toneClass[tone], innerClass]}
+        {...revealAttrs}
+      >
         <slot />
       </div>
     </div>
   ) : (
-    <div class:list={["mx-auto max-w-site", !bleed && "px-inset", innerClass]}>
+    <div class:list={["mx-auto max-w-site", !bleed && "px-inset", innerClass]} {...revealAttrs}>
       <slot />
     </div>
   )}
