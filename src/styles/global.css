@@ -21,14 +21,15 @@
   --color-action-hover: #11632f;
   --color-deep: #0e2a1b; /* habilitación, misión, footer */
   --color-tint: #e7f3eb;
-  --color-panel: #f2f5f3;
+  --color-canvas: #f6f8f6; /* fondo de la página (blanco roto); tarjetas en blanco puro */
+  --color-panel: #ebf0ec; /* un paso más oscuro que canvas para que los paneles se distingan */
   --color-photo: #dce6e0; /* placeholder de foto */
 
   /* Texto */
   --color-ink: #16201b;
   --color-ink-strong: #3c4641; /* párrafos destacados */
   --color-muted: #55605a; /* texto secundario */
-  --color-ink-soft: #8a958f; /* solo texto grande (H2 de Nosotros) */
+  --color-ink-soft: #838d88; /* solo texto grande (H2 de Nosotros); 3,2:1 sobre canvas */
 
   /* Bordes */
   --color-line: #dce5df;
@@ -152,6 +153,7 @@
 
 @layer base {
   html {
+    background-color: var(--color-canvas);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -166,7 +168,7 @@
   }
 
   body {
-    @apply bg-white font-sans text-ink;
+    @apply bg-canvas font-sans text-ink;
   }
 
   /* Texto seleccionado: verde claro con texto verde oscuro
