@@ -15,6 +15,16 @@ const MIN_PHOTOS = 5;
 const repeats = Math.max(1, Math.ceil(MIN_PHOTOS / nosotros.fotos.length));
 const fotos = Array.from({ length: repeats }, () => nosotros.fotos).flat();
 
+// Pose de cada foto "colgada": inclinación (°), cuánto cuelga más abajo (px) y desfase del vaivén (s).
+const POSES = [
+  { tilt: -3, drop: 0, delay: 0 },
+  { tilt: 2.5, drop: 10, delay: -1.6 },
+  { tilt: -1.5, drop: 4, delay: -3.1 },
+  { tilt: 3.5, drop: 14, delay: -0.8 },
+  { tilt: -2.5, drop: 6, delay: -2.4 },
+  { tilt: 1.5, drop: 12, delay: -4 },
+];
+
 const datos = [
   ["Desde", String(empresa.fundacion)],
   ["Cobertura", empresa.cobertura.resumen],
@@ -54,35 +64,48 @@ const datos = [
     </div>
   </div>
 
+  {/* Fotos impresas (tipo Polaroid) "colgadas": cada una con su inclinación.
+      El marquee recorta lo que sobresale (overflow: hidden), así que la tira deja
+      80px abajo para que la sombra (también la del hover) termine de difuminarse;
+      el -mb-10 compensa ese espacio para no separar más la fila de Misión/Visión. */}
   <div
     id="marquee-fotos"
     role="region"
     aria-label="Fotos del equipo y la operación"
-    class="marquee rounded-card mask-fade-x-sm"
+    class="marquee mask-fade-x-sm -mb-10"
   >
     <div data-marquee-track class="animate-marquee-slow">
       {[false, true].map((isCopy) => (
         <ul
-          class="flex"
+          class="flex pt-6 pb-20"
           aria-hidden={isCopy ? "true" : undefined}
           data-marquee-copy={isCopy ? "" : undefined}
         >
-          {fotos.map((foto, i) => (
-            <li
-              class="mr-gutter flex-none"
-              aria-hidden={!isCopy && i >= nosotros.fotos.length ? "true" : undefined}
-            >
-              <PhotoPlaceholder
-                alt={`Foto real: ${foto.etiqueta}`}
-                label={foto.etiqueta}
-                image={foto.imagen}
-                sizes="320px"
-                mark="sm"
-                labelClass="bottom-gutter left-gutter px-2.5 py-1.5"
-                class="h-64 w-72 rounded-card-md"
-              />
-            </li>
-          ))}
+          {fotos.map((foto, i) => {
+            const pose = POSES[i % POSES.length] ?? { tilt: 0, drop: 0, delay: 0 };
+            return (
+              <li
+                class="mr-7 flex-none"
+                aria-hidden={!isCopy && i >= nosotros.fotos.length ? "true" : undefined}
+              >
+                <figure
+                  class="print"
+                  style={`--tilt: ${pose.tilt}deg; --drop: ${pose.drop}px; --sway-delay: ${pose.delay}s`}
+                >
+                  <PhotoPlaceholder
+                    alt={`Foto real: ${foto.etiqueta}`}
+                    image={foto.imagen}
+                    sizes="280px"
+                    mark="sm"
+                    class="h-52 w-60 rounded-[3px]"
+                  />
+                  <figcaption class="pt-3 text-center font-display text-sm font-semibold text-ink-strong first-letter:uppercase">
+                    {foto.etiqueta}
+                  </figcaption>
+                </figure>
+              </li>
+            );
+          })}
         </ul>
       ))}
     </div>
@@ -102,3 +125,42 @@ const datos = [
     </article>
   </div>
 </Section>
+
+<style>
+  /* Foto impresa tipo Polaroid: borde blanco, más ancho abajo (ahí va el nombre). */
+  .print {
+    padding: 10px 10px 12px;
+    background: var(--color-white);
+    border-radius: 4px;
+    box-shadow:
+      0 1px 2px rgb(14 42 27 / 0.08),
+      0 14px 28px -6px rgb(14 42 27 / 0.18);
+    /* "Colgada": gira desde arriba, como si pendiera de un punto. */
+    transform-origin: 50% 0;
+    transform: translateY(var(--drop)) rotate(var(--tilt));
+    transition:
+      transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    /* Vaivén suave; usa `rotate` (aparte de `transform`) para sumarse a la inclinación. */
+    animation: sway 6s ease-in-out infinite alternate;
+    animation-delay: var(--sway-delay);
+  }
+
+  /* Al pasar el mouse: se endereza, sube un poco y deja de mecerse. */
+  .print:hover {
+    transform: translateY(calc(var(--drop) - 8px)) rotate(0deg) scale(1.03);
+    box-shadow:
+      0 2px 4px rgb(14 42 27 / 0.08),
+      0 24px 40px -8px rgb(14 42 27 / 0.24);
+    animation-play-state: paused;
+  }
+
+  @keyframes sway {
+    from {
+      rotate: -1.2deg;
+    }
+    to {
+      rotate: 1.2deg;
+    }
+  }
+</style>
