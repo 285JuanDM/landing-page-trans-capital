@@ -13,7 +13,12 @@ const empresa = await getEmpresa();
   innerClass="flex flex-col items-center gap-5.5 text-center"
 >
   <Isotipo class="h-auto w-16" aria-hidden="true" />
-  <h2 id="h-cta" class="max-w-[14ch] font-display text-display-cta font-extrabold text-ink">
+  <!-- capitalize: cada palabra en mayúscula solo aquí ("Ciudad En Movimiento."); el dato no cambia.
+       Una sola línea desde sm; en celular puede partirse para no desbordar. -->
+  <h2
+    id="h-cta"
+    class="font-display text-display-cta font-extrabold text-ink capitalize sm:whitespace-nowrap"
+  >
     {empresa.eslogan}.
   </h2>
   <p class="text-lg text-ink-strong">Cuéntanos tu recorrido y te respondemos hoy.</p>
