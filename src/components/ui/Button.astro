@@ -18,6 +18,8 @@ interface Props extends Omit<HTMLAttributes<"a">, "href"> {
   /** Abre en pestaña nueva. Por defecto: sí para URLs absolutas. */
   external?: boolean;
   block?: boolean;
+  /** Botón magnético: se inclina hacia el cursor (ver src/lib/magnetic.ts). */
+  magnetic?: boolean;
 }
 
 const {
@@ -27,6 +29,7 @@ const {
   whatsapp = false,
   external = /^https?:\/\//.test(href),
   block = false,
+  magnetic = false,
   class: className,
   ...rest
 } = Astro.props;
@@ -59,8 +62,19 @@ const iconSize = size === "lg" ? 19 : 17;
     className,
   ]}
   {...(external ? { target: "_blank", rel: "noopener" } : {})}
+  data-magnetic={magnetic ? "" : undefined}
   {...rest}
 >
-  {whatsapp && <Icon name="lucide:message-circle" size={iconSize} aria-hidden="true" />}
-  <slot />
+  {magnetic ? (
+    // El contenido va en su propia capa: se mueve un poco más que el botón.
+    <span data-magnetic-inner class="pointer-events-none inline-flex items-center [gap:inherit]">
+      {whatsapp && <Icon name="lucide:message-circle" size={iconSize} aria-hidden="true" />}
+      <slot />
+    </span>
+  ) : (
+    <>
+      {whatsapp && <Icon name="lucide:message-circle" size={iconSize} aria-hidden="true" />}
+      <slot />
+    </>
+  )}
 </a>
