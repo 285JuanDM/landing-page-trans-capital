@@ -163,46 +163,48 @@ const shortName = (nombre: string) => nombre.split(" · ")[0] ?? nombre;
 
               {/* Ficha */}
               <div class="flex min-w-0 flex-[1_1_320px] flex-col gap-3 rounded-card-md bg-white p-card">
-                <div class="flex flex-col gap-1">
-                  <span class="text-xs font-semibold text-action">{tipo.data.categoria}</span>
-                  <h3 class="font-display text-title font-extrabold">{unidad.nombre}</h3>
-                </div>
+                <h3 class="font-display text-title font-extrabold">{unidad.nombre}</h3>
                 <p class="flex items-baseline gap-2.5 border-b border-line-soft pb-3">
                   <strong class="font-display text-[clamp(36px,min(3.5vw,6vh),56px)] leading-none font-bold tracking-[-0.04em] text-brand">
                     {unidad.capacidad}
                   </strong>
                   <span class="text-15 text-muted">pasajeros sentados</span>
                 </p>
-                <dl class="flex flex-col gap-2 text-sm">
+                {/* Datos en cuadrícula 2×2: etiqueta arriba, valor abajo, todo alineado a la izquierda. */}
+                <dl class="grid grid-cols-2 gap-x-5 gap-y-3.5 pt-1">
                   {[
                     ["Ideal para", tipo.data.idealPara],
                     ["Equipamiento", unidad.equipamiento],
                     ["Equipaje", tipo.data.equipaje],
                     ["Modelo", unidad.modelo],
                   ].map(([dt, dd]) => (
-                    <div class="flex justify-between gap-4">
-                      <dt class="shrink-0 text-muted">{dt}</dt>
-                      <dd class="text-right font-semibold">{dd}</dd>
+                    <div class="flex min-w-0 flex-col gap-1">
+                      <dt class="text-xs text-muted">{dt}</dt>
+                      <dd class="text-sm leading-[1.4] font-semibold text-ink">{dd}</dd>
                     </div>
                   ))}
                 </dl>
-                <p class="mt-auto border-t border-line-soft pt-3 text-sm leading-[1.55] text-muted">
-                  ¿No sabes cuál necesitas?{" "}
+                <div class="mt-auto flex flex-col gap-1 border-t border-line-soft pt-3.5 text-13 leading-[1.5]">
+                  <p class="text-muted">¿No sabes cuál necesitas?</p>
                   <a
                     href={empresa.links.whatsapp}
                     target="_blank"
                     rel="noopener"
-                    class="font-semibold underline underline-offset-2"
+                    class="self-start font-semibold underline underline-offset-2"
                   >
-                    Dinos cuántas personas viajan y te recomendamos uno
-                    <Icon
-                      name="lucide:arrow-right"
-                      size={16}
-                      aria-hidden="true"
-                      class="inline-block align-[-3px]"
-                    />
+                    Dinos cuántas personas viajan y te recomendamos{" "}
+                    {/* "uno →" juntos: la flecha nunca queda sola en otra línea. */}
+                    <span class="whitespace-nowrap">
+                      uno
+                      <Icon
+                        name="lucide:arrow-right"
+                        size={16}
+                        aria-hidden="true"
+                        class="inline-block align-[-3px]"
+                      />
+                    </span>
                   </a>
-                </p>
+                </div>
               </div>
             </div>
           ))}
