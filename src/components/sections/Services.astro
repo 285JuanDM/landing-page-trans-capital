@@ -1,0 +1,51 @@
+---
+import Section from "@/components/ui/Section.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import Button from "@/components/ui/Button.astro";
+import ServiceIllustration from "@/components/illustrations/ServiceIllustration.astro";
+import { getEmpresa } from "@/lib/empresa";
+import { getServicios } from "@/lib/content";
+
+const empresa = await getEmpresa();
+const servicios = await getServicios();
+---
+
+<Section id="servicios" aria-labelledby="h-servicios" innerClass="flex flex-col gap-heading">
+  <div class="flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
+    <SectionHeading
+      id="h-servicios"
+      eyebrow="Servicios"
+      title="Transporte para empresas, colegios y familias."
+      titleClass="max-w-[15ch]"
+      class="flex-[1_1_520px]"
+    />
+    <p class="max-w-[26em] flex-[1_1_320px] text-17 text-muted">
+      Desde la ruta diaria de tu equipo hasta el paseo de un día con tu familia: cuéntanos a dónde
+      van y te llevamos.
+    </p>
+  </div>
+
+  <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(210px,100%),1fr))] gap-gutter">
+    {servicios.map(({ data }) => (
+      <li class="flex flex-col rounded-card bg-panel p-gutter">
+        <div
+          class:list={[
+            "flex h-38 justify-center overflow-hidden rounded-thumb bg-tint",
+            data.ilustracion === "eventos" ? "items-center" : "items-end",
+          ]}
+        >
+          <ServiceIllustration name={data.ilustracion} />
+        </div>
+        <div class="flex flex-col gap-2 px-card-inner pt-5 pb-card-inner">
+          <h3 class="font-display text-xl font-bold">{data.titulo}</h3>
+          <p class="text-sm leading-[1.55] text-muted">{data.descripcion}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+    <Button href={empresa.links.whatsapp}>Cotizar por WhatsApp</Button>
+    <span class="text-sm text-muted">Te respondemos por WhatsApp, sin formularios.</span>
+  </div>
+</Section>
