@@ -201,6 +201,9 @@ Los tokens están en [`src/styles/global.css`](src/styles/global.css) dentro de 
 - **Datos estructurados:** JSON-LD `LocalBusiness` solo con datos reales, en [`src/lib/schema.ts`](src/lib/schema.ts).
 - **Sitemap** (`@astrojs/sitemap`) y **`robots.txt`** generado en [`src/pages/robots.txt.ts`](src/pages/robots.txt.ts).
 - **Encabezados** en [`public/_headers`](public/_headers): CSP estricta (sin `unsafe-inline`), `X-Frame-Options`, `frame-ancestors`, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options`, HSTS y caché larga para `/_astro/*`. La CSP solo permite el iframe de Google Maps y Cloudflare Web Analytics: **si se agrega otro servicio externo, hay que añadirlo ahí.**
+  - No uses `style="…"` en el HTML: la CSP lo bloquea. Pon los valores en CSS (clases, `:nth-child`) o asígnalos desde JS (`el.style.setProperty`, que sí está permitido).
+  - El único script inline (el de la aparición al hacer scroll, en `src/layouts/Base.astro`) se permite por su hash `sha256`. Si lo cambias, recalcula el hash tras `pnpm build` y actualízalo en `_headers`:
+    `node -e "const h=require('fs').readFileSync('dist/index.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1];console.log('sha256-'+require('crypto').createHash('sha256').update(h).digest('base64'))"`
 - **Imágenes de marca** (`og-image.png`, `logo.png`, `apple-touch-icon.png`): se generan desde `scripts/brand/` con `node scripts/generate-images.mjs` (usa Chrome o Edge instalado).
 
 ### Accesibilidad y rendimiento

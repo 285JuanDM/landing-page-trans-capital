@@ -15,15 +15,9 @@ const MIN_PHOTOS = 5;
 const repeats = Math.max(1, Math.ceil(MIN_PHOTOS / nosotros.fotos.length));
 const fotos = Array.from({ length: repeats }, () => nosotros.fotos).flat();
 
-// Pose de cada foto "colgada": inclinación (°), cuánto cuelga más abajo (px) y desfase del vaivén (s).
-const POSES = [
-  { tilt: -3, drop: 0, delay: 0 },
-  { tilt: 2.5, drop: 10, delay: -1.6 },
-  { tilt: -1.5, drop: 4, delay: -3.1 },
-  { tilt: 3.5, drop: 14, delay: -0.8 },
-  { tilt: -2.5, drop: 6, delay: -2.4 },
-  { tilt: 1.5, drop: 12, delay: -4 },
-];
+// Pose de cada foto "colgada": clases .pose-0 … .pose-5 (ver el bloque de estilos). Van en CSS y no en
+// style="" porque la CSP de producción bloquea los estilos inline.
+const POSES = 6;
 
 const datos = [
   ["Desde", String(empresa.fundacion)],
@@ -82,16 +76,12 @@ const datos = [
           data-marquee-copy={isCopy ? "" : undefined}
         >
           {fotos.map((foto, i) => {
-            const pose = POSES[i % POSES.length] ?? { tilt: 0, drop: 0, delay: 0 };
             return (
               <li
                 class="mr-7 flex-none"
                 aria-hidden={!isCopy && i >= nosotros.fotos.length ? "true" : undefined}
               >
-                <figure
-                  class="print"
-                  style={`--tilt: ${pose.tilt}deg; --drop: ${pose.drop}px; --sway-delay: ${pose.delay}s`}
-                >
+                <figure class:list={["print", `pose-${i % POSES}`]}>
                   <PhotoPlaceholder
                     alt={`Foto real: ${foto.etiqueta}`}
                     image={foto.imagen}
@@ -127,6 +117,37 @@ const datos = [
 </Section>
 
 <style>
+  /* Inclinación, cuánto cuelga más abajo y desfase del vaivén de cada foto. */
+  .pose-0 {
+    --tilt: -3deg;
+    --drop: 0px;
+    --sway-delay: 0s;
+  }
+  .pose-1 {
+    --tilt: 2.5deg;
+    --drop: 10px;
+    --sway-delay: -1.6s;
+  }
+  .pose-2 {
+    --tilt: -1.5deg;
+    --drop: 4px;
+    --sway-delay: -3.1s;
+  }
+  .pose-3 {
+    --tilt: 3.5deg;
+    --drop: 14px;
+    --sway-delay: -0.8s;
+  }
+  .pose-4 {
+    --tilt: -2.5deg;
+    --drop: 6px;
+    --sway-delay: -2.4s;
+  }
+  .pose-5 {
+    --tilt: 1.5deg;
+    --drop: 12px;
+    --sway-delay: -4s;
+  }
   /* Foto impresa tipo Polaroid: borde blanco, más ancho abajo (ahí va el nombre). */
   .print {
     padding: 10px 10px 12px;

@@ -40,7 +40,8 @@ const cfBeacon = PUBLIC_CF_ANALYTICS_TOKEN
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     <Seo title={title} description={description} noindex={noindex} schema={schema} />
     <!-- Activa la aparición al hacer scroll antes de pintar (sin parpadeo); sin JS no se oculta nada.
-         Si el script principal no llega a correr en 4 s, se muestra todo igual. -->
+         Si el script principal no llega a correr en 4 s, se muestra todo igual.
+         ⚠️ La CSP (public/_headers) lo permite por su hash: si lo cambias, actualiza el hash. -->
     <script is:inline>
       if ("IntersectionObserver" in window) {
         const root = document.documentElement;

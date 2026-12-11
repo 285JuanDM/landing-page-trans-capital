@@ -4,13 +4,15 @@
 # CSP:
 #  - script-src: solo scripts propios (Astro los emite como archivos) y Cloudflare Web Analytics.
 #    El JSON-LD (<script type="application/ld+json">) no es ejecutable y no lo afecta la CSP.
+#    El hash sha256 permite el único script inline (activa la aparición al hacer scroll, en
+#    src/layouts/Base.astro). Si ese script cambia, hay que recalcular el hash (ver README).
 #  - style-src: solo CSS propio (build.inlineStylesheets = "never").
 #  - frame-src: el mapa embebido de Google Maps.
 #  - connect-src: el envío de métricas de Cloudflare Web Analytics.
 #  - form-action 'none': el sitio no tiene formularios.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-sT2D5frC7g9OVmEqviPe/edjd1FAQJUflpsPuQk5PbE=' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
