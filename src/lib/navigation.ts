@@ -10,7 +10,10 @@ export const mainNav: NavLink[] = [
   { label: "Seguridad", href: "/#seguridad" },
   { label: "Nosotros", href: "/#nosotros" },
   { label: "Ubicación", href: "/#ubicacion" },
+  { label: "Preguntas", href: "/#faq" },
 ];
 
 /** El pie de página del diseño enlaza solo estas cuatro. */
-export const footerNav: NavLink[] = mainNav.filter((link) => link.href !== "/#ubicacion");
+export const footerNav: NavLink[] = mainNav.filter(
+  (link) => link.href !== "/#ubicacion" && link.href !== "/#faq",
+);

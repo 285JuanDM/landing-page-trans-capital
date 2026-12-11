@@ -1,11 +1,14 @@
 ---
 /**
- * Navegación principal: una sola barra sticky.
+ * Navegación principal: franja a todo el ancho, integrada con la página.
  *
- * Arriba de la página es transparente y su contenido queda alineado con el de la página.
- * Al hacer scroll (atributo `data-scrolled` en el header) se convierte en una barra
- * blanca translúcida con desenfoque y sombra suave.
- * Desde 960px (breakpoint `nav`) muestra enlaces + CTA; por debajo, menú hamburguesa.
+ * - Arriba de la página es transparente y holgada (72px). Al bajar se compacta (56px), se
+ *   separa 8px del borde y se vuelve una pastilla del ancho del contenido (no de la pantalla),
+ *   en el tono de la página, translúcida, con borde fino; sin sombra.
+ *   Es fija (fixed) con un espacio reservado debajo, para que el cambio de alto no mueva
+ *   el contenido.
+ * - Marca la sección en la que está el usuario (aria-current="location").
+ * - Desde 960px (breakpoint `nav`) muestra enlaces + CTA; por debajo, menú hamburguesa.
  */
 import { Icon } from "astro-icon/components";
 import Button from "@/components/ui/Button.astro";
@@ -16,30 +19,36 @@ import { mainNav } from "@/lib/navigation";
 const empresa = await getEmpresa();
 ---
 
-<header data-site-nav class="nav-header pointer-events-none sticky top-0 z-30 px-page pt-2">
+<!-- Espacio que ocupa la barra fija en su alto inicial (72px) -->
+<div aria-hidden="true" class="h-18"></div>
+<header data-site-nav class="nav-header pointer-events-none fixed inset-x-0 top-0 z-30 px-page">
+  <!--
+    La barra ocupa el ancho del contenido (no toda la pantalla), con extremos redondos
+    concéntricos con el botón: este queda a 8px del borde arriba, abajo y a la derecha.
+    Sobresale 20px a la izquierda y 8px a la derecha para que el logo y el botón queden
+    alineados con el contenido.
+  -->
   <div class="mx-auto max-w-site px-inset">
-    <!--
-      Barra en pastilla, concéntrica con el botón: el botón (40px de alto, también pastilla)
-      queda a 8px del borde arriba, abajo y a la derecha, así las curvas son paralelas.
-      Sobresale 20px a la izquierda y 8px a la derecha: el logo y el botón quedan
-      alineados con el contenido de la página.
-    -->
-    <div class="nav-bar pointer-events-auto -mr-2 -ml-5 flex h-14 items-center justify-between gap-4 rounded-pill pr-2 pl-5">
+    <div class="nav-bar nav-row pointer-events-auto -mr-2 -ml-5 flex items-center justify-between gap-6 rounded-pill pr-1.75 pl-4.75">
       <a href="/#inicio" aria-label={`${empresa.nombre}, ir al inicio`} class="flex items-center">
-        <img src={logo} alt="" width="194" height="28" class="block h-7 w-auto" />
+        <img src={logo} alt="" width="181" height="26" class="block h-6.5 w-auto" />
       </a>
 
       <nav aria-label="Principal" class="hidden gap-7 text-sm font-medium nav:flex">
         {mainNav.map((link) => (
-          <a href={link.href} class="text-ink no-underline hover:text-action">
+          <a
+            href={link.href}
+            data-nav-link
+            class="nav-link text-ink no-underline hover:text-action"
+          >
             {link.label}
           </a>
         ))}
       </nav>
 
       <div class="hidden nav:block">
-        <Button href={empresa.links.whatsapp} size="sm" whatsapp>
-          Cotizar por WhatsApp
+        <Button href={empresa.links.whatsapp} size="sm" variant="outline" whatsapp>
+          Cotizar
         </Button>
       </div>
 
@@ -49,10 +58,10 @@ const empresa = await getEmpresa();
         aria-controls="menu-movil"
         aria-expanded="false"
         aria-label="Abrir menú"
-        class="flex size-10 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink nav:hidden"
+        class="flex size-10 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-tint nav:hidden"
       >
-        <Icon name="lucide:menu" size={20} aria-hidden="true" data-icon-open />
-        <Icon name="lucide:x" size={20} aria-hidden="true" data-icon-close class="hidden" />
+        <Icon name="lucide:menu" size={22} aria-hidden="true" data-icon-open />
+        <Icon name="lucide:x" size={22} aria-hidden="true" data-icon-close class="hidden" />
       </button>
     </div>
 
@@ -66,15 +75,16 @@ const empresa = await getEmpresa();
         <a
           href={link.href}
           data-menu-link
+          data-nav-link
           class:list={[
-            "py-3.5 text-ink no-underline hover:text-action",
+            "nav-link py-3.5 text-ink no-underline hover:text-action",
             i < mainNav.length - 1 && "border-b border-line-soft",
           ]}
         >
           {link.label}
         </a>
       ))}
-      <Button href={empresa.links.whatsapp} block size="custom" class="mt-3 p-3">
+      <Button href={empresa.links.whatsapp} block size="custom" whatsapp class="mt-3 gap-2 p-3">
         Cotizar por WhatsApp
       </Button>
     </nav>
@@ -86,16 +96,38 @@ const empresa = await getEmpresa();
   const toggle = header?.querySelector<HTMLButtonElement>("[data-menu-toggle]");
   const menu = header?.querySelector<HTMLElement>("#menu-movil");
 
-  // Barra: el fondo, el desenfoque y la sombra aparecen de forma progresiva según el
-  // scroll (0 → 1 en los primeros 80px). La transición de --nav-p suaviza los saltos.
   if (header) {
-    const RANGE = 80;
+    const links = [...header.querySelectorAll<HTMLAnchorElement>("[data-nav-link]")];
+    const targets = [...new Set(links.map((a) => a.hash))]
+      .map((hash) => ({ hash, el: document.querySelector<HTMLElement>(hash) }))
+      .filter((t): t is { hash: string; el: HTMLElement } => t.el !== null);
+
     let ticking = false;
-    const update = () => {
-      const progress = Math.min(Math.max(window.scrollY / RANGE, 0), 1);
-      header.style.setProperty("--nav-p", progress.toFixed(3));
-      ticking = false;
+    let current = "";
+
+    /** Sección actual: la última cuyo inicio ya pasó el 35 % superior de la pantalla. */
+    const updateActive = () => {
+      const line = window.innerHeight * 0.35;
+      let active = "";
+      for (const t of targets) if (t.el.getBoundingClientRect().top <= line) active = t.hash;
+      // Al final de la página, la última sección queda activa aunque no llegue a la línea
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        active = targets[targets.length - 1]?.hash ?? active;
+      }
+      if (active === current) return;
+      current = active;
+      for (const a of links) {
+        if (a.hash === active) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
+      }
     };
+
+    const update = () => {
+      ticking = false;
+      header.toggleAttribute("data-scrolled", window.scrollY > 8);
+      updateActive();
+    };
+
     window.addEventListener(
       "scroll",
       () => {
@@ -106,6 +138,7 @@ const empresa = await getEmpresa();
       },
       { passive: true },
     );
+    window.addEventListener("resize", updateActive, { passive: true });
     update();
   }
 
@@ -154,29 +187,71 @@ const empresa = await getEmpresa();
 </script>
 
 <style>
-  /* Progreso del scroll (0 = arriba, 1 = barra completa). Registrado para poder animarlo. */
-  @property --nav-p {
-    syntax: "<number>";
-    inherits: true;
-    initial-value: 0;
-  }
-
   .nav-header {
-    --nav-p: 0;
-    transition: --nav-p 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: padding-top 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Con el menú móvil abierto, la barra siempre es sólida. */
+  /* Al bajar, la barra se separa 8px del borde superior. */
+  .nav-header[data-scrolled],
   .nav-header[data-open] {
-    --nav-p: 1 !important;
+    padding-top: 0.5rem;
   }
 
+  /* Arriba: transparente. Al bajar: tono de la página translúcido + borde fino. */
   .nav-bar {
-    background-color: rgb(255 255 255 / calc(0.86 * var(--nav-p)));
-    -webkit-backdrop-filter: blur(calc(14px * var(--nav-p)));
-    backdrop-filter: blur(calc(14px * var(--nav-p)));
-    box-shadow:
-      0 0 0 1px rgb(14 42 27 / calc(0.06 * var(--nav-p))),
-      0 8px 24px rgb(14 42 27 / calc(0.08 * var(--nav-p)));
+    border: 1px solid transparent;
+    transition:
+      background-color 250ms ease,
+      border-color 250ms ease,
+      backdrop-filter 250ms ease;
+  }
+
+  /* Holgada arriba (72px), compacta al bajar (56px). */
+  .nav-row {
+    height: 4.5rem;
+    transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-header[data-scrolled] .nav-row {
+    height: 3.5rem;
+  }
+
+  .nav-header[data-scrolled] .nav-bar,
+  .nav-header[data-open] .nav-bar {
+    background-color: color-mix(in srgb, var(--color-canvas) 82%, transparent);
+    border-color: var(--color-line);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+  }
+
+  /* Sección actual: verde con un punto debajo. */
+  .nav-link {
+    position: relative;
+    transition: color 150ms ease;
+  }
+
+  .nav-link[aria-current="location"] {
+    color: var(--color-action);
+  }
+
+  nav[aria-label="Principal"] .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-action);
+    opacity: 0;
+    transform: translateX(-50%) scale(0.4);
+    transition:
+      opacity 200ms ease,
+      transform 200ms ease;
+  }
+
+  nav[aria-label="Principal"] .nav-link[aria-current="location"]::after {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
   }
 </style>
