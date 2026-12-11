@@ -1,13 +1,19 @@
 /**
- * Botones magnéticos (`<Button magnetic>`): se inclinan hacia el cursor cuando
- * este se acerca, y el contenido (texto e ícono) se mueve un poco más que el
- * fondo, para dar profundidad. Al alejarse, vuelven a su sitio con suavidad.
+ * Botones magnéticos (`<Button magnetic>`).
+ *
+ * El magnetismo se activa solo cuando el cursor ENTRA al botón (acercarse no hace nada).
+ * Una vez "enganchado", el botón sigue al cursor y se resiste a soltarlo: si el cursor
+ * sale, lo acompaña con una fuerza que se debilita con la distancia, hasta que pasa el
+ * radio de liberación; entonces se suelta y vuelve a su sitio con suavidad.
+ * El contenido (texto e ícono) se mueve un poco más que el fondo, para dar profundidad.
  *
  * Solo con mouse/trackpad (hover + puntero fino); en táctil no hace nada.
  */
 
-/** Distancia (px) alrededor del botón desde la que empieza a atraer. */
+/** Distancia (px) fuera del botón a la que el cursor se "suelta". */
 const RADIUS = 70;
+/** Fuerza que conserva justo antes de soltarse (fracción de la fuerza sobre el botón). */
+const HOLD_MIN = 0.55;
 /** Fracción de la distancia al centro que se mueve el botón. */
 const STRENGTH = 0.3;
 /** Cuánto se mueve el contenido además del botón (fracción del desplazamiento). */
@@ -20,13 +26,21 @@ interface Item {
   inner: HTMLElement | null;
   x: number;
   y: number;
+  /** El cursor entró al botón y aún no se ha soltado. */
+  engaged: boolean;
 }
 
 export function initMagnetic() {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
   const items: Item[] = [...document.querySelectorAll<HTMLElement>("[data-magnetic]")].map(
-    (el) => ({ el, inner: el.querySelector<HTMLElement>("[data-magnetic-inner]"), x: 0, y: 0 }),
+    (el) => ({
+      el,
+      inner: el.querySelector<HTMLElement>("[data-magnetic-inner]"),
+      x: 0,
+      y: 0,
+      engaged: false,
+    }),
   );
   if (items.length === 0) return;
 
@@ -45,10 +59,23 @@ export function initMagnetic() {
       const dx = pointerX - cx;
       const dy = pointerY - cy;
 
-      // Fuerza: 1 sobre el botón, baja a 0 en el borde del radio (sin saltos).
+      // ¿El cursor está sobre el botón (en su posición visible actual)?
+      const inside =
+        pointerX >= rect.left &&
+        pointerX <= rect.right &&
+        pointerY >= rect.top &&
+        pointerY <= rect.bottom;
+      if (inside) item.engaged = true;
+
+      // Distancia del cursor al borde del botón en reposo (0 si está encima).
       const outX = Math.max(0, Math.abs(dx) - rect.width / 2);
       const outY = Math.max(0, Math.abs(dy) - rect.height / 2);
-      const pull = Math.max(0, 1 - Math.hypot(outX, outY) / RADIUS);
+      const away = Math.hypot(outX, outY);
+      if (item.engaged && !inside && away > RADIUS) item.engaged = false; // se suelta
+
+      // Fuerza: 0 si no está enganchado; 1 sobre el botón; al salir se debilita hasta
+      // HOLD_MIN en el radio de liberación (se resiste a soltar el cursor).
+      const pull = item.engaged ? 1 - (1 - HOLD_MIN) * Math.min(away / RADIUS, 1) : 0;
 
       const targetX = dx * STRENGTH * pull;
       const targetY = dy * STRENGTH * pull;
