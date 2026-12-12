@@ -19,15 +19,15 @@
   idealPara: Rutas de personal, eventos y matrimonios
   equipaje: Bodega inferior
   unidades:
-    - nombre: Bus 01 · Marca / modelo
+    - nombre: Bus 01 · Mercedes-Benz O500 RS
       capacidad: 40
       modelo: "2021"
       equipamiento: Aire acondicionado y cinturones
-    - nombre: Bus 02 · Marca / modelo
+    - nombre: Bus 02 · Volvo B420R
       capacidad: 40
       modelo: "2020"
       equipamiento: Aire acondicionado y cinturones
-    - nombre: Bus 03 · Marca / modelo
+    - nombre: Bus 03 · Scania K410
       capacidad: 42
       modelo: "2019"
       equipamiento: Aire acondicionado y cinturones
@@ -41,11 +41,11 @@
   idealPara: Grupos pequeños y traslados cortos
   equipaje: Maletero trasero
   unidades:
-    - nombre: Microbús 01 · Marca / modelo
+    - nombre: Microbús 01 · Mercedes-Benz Sprinter 515
       capacidad: 19
       modelo: "2022"
       equipamiento: Aire acondicionado y cinturones
-    - nombre: Microbús 02 · Marca / modelo
+    - nombre: Microbús 02 · Renault Master
       capacidad: 19
       modelo: "2020"
       equipamiento: Aire acondicionado y cinturones
@@ -59,11 +59,11 @@
   idealPara: Rutas escolares, paseos y grupos medianos
   equipaje: Portaequipaje
   unidades:
-    - nombre: Buseta 01 · Marca / modelo
+    - nombre: Buseta 01 · Chevrolet NPR
       capacidad: 28
       modelo: "2021"
       equipamiento: Aire acondicionado y cinturones
-    - nombre: Buseta 02 · Marca / modelo
+    - nombre: Buseta 02 · Hino FC
       capacidad: 28
       modelo: "2019"
       equipamiento: Aire acondicionado y cinturones
