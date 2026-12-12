@@ -1,21 +1,31 @@
 ---
 /**
- * Flota: pestañas por tipo de vehículo, galería de 4 fotos por unidad y ficha.
+ * Flota: pestañas por tipo de vehículo y, debajo, una sola pieza (un contenedor redondeado,
+ * sin espacio interno) con el acordeón y la foto:
  *
- * Todo se renderiza en el HTML (sin JS se ve la primera unidad del primer tipo);
- * el script solo alterna qué pestaña, unidad y foto están visibles.
+ *   - Izquierda (~38 %): acordeón, un vehículo por fila (marca y modelo + capacidad). Las
+ *     filas cerradas van en gris suave; la abierta es blanca, sin borde derecho, y muestra
+ *     capacidad y datos. Elegir otro vehículo cambia la foto.
+ *   - Derecha (resto): la foto del vehículo elegido, a todo el alto, con su etiqueta
+ *     ("Frente · 1/4"), flechas a los lados y puntos abajo para pasar de foto.
+ *
+ * En desktop el bloque mide lo mismo para todos los tipos (lg:min-h-115).
+ * En móvil y tablet se apila dentro del mismo contenedor: foto arriba y acordeón debajo.
+ * Al cambiar de tipo vuelve al primer vehículo y a su primera vista.
+ * Datos: src/content/flota.yaml (colección `flota`). Sin estilos inline (la CSP los bloquea).
+ * Todo se renderiza en el HTML: sin JS se ve el primer vehículo del primer tipo.
  */
 import { Icon } from "astro-icon/components";
 import Section from "@/components/ui/Section.astro";
 import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder.astro";
-import { getEmpresa } from "@/lib/empresa";
 import { getFlota, vistasFlota } from "@/lib/content";
 
-const empresa = await getEmpresa();
 const flota = await getFlota();
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const shortName = (nombre: string) => nombre.split(" · ")[0] ?? nombre;
+/** "Bus 01 · Mercedes-Benz O500 RS" → "Mercedes-Benz O500 RS" (marca y modelo). */
+const marcaModelo = (nombre: string) => nombre.split(" · ")[1] ?? nombre;
+/** Etiqueta corta de cada vista ("Interior · pasillo" → "Interior"). */
+const vistaCorta = (label: string) => label.split(" · ")[0] ?? label;
 ---
 
 <Section
@@ -23,11 +33,12 @@ const shortName = (nombre: string) => nombre.split(" · ")[0] ?? nombre;
   tone="panel"
   reveal="self"
   aria-labelledby="h-flota"
-  innerClass="flex flex-col gap-heading"
+  innerClass="flex flex-col gap-6 sm:gap-7"
 >
   <div data-fleet class="contents">
-    <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
-      <div class="flex flex-[1_1_420px] flex-col gap-2.5">
+    <!-- Encabezado + pestañas de tipo -->
+    <div class="flex flex-col gap-5">
+      <div class="flex flex-col gap-2.5">
         <span class="text-eyebrow text-action uppercase">Flota</span>
         <h2 id="h-flota" class="font-display text-display-section font-extrabold">
           Nuestra flota
@@ -38,209 +49,258 @@ const shortName = (nombre: string) => nombre.split(" · ")[0] ?? nombre;
         </p>
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Tipo de vehículo"
-        class="grid w-full grid-cols-3 gap-1 rounded-pill bg-white p-1.25 sm:flex sm:w-auto sm:flex-wrap"
-      >
-        {flota.map((tipo, i) => (
-          <button
-            type="button"
-            role="tab"
-            id={`tab-${tipo.id}`}
-            aria-controls={`panel-${tipo.id}`}
-            aria-selected={i === 0 ? "true" : "false"}
-            tabindex={i === 0 ? 0 : -1}
-            data-fleet-tab
-            class="cursor-pointer rounded-pill px-0 py-3 text-xs font-medium min-[400px]:text-13 sm:px-5.5 sm:text-15 text-ink transition-colors hover:bg-tint aria-selected:bg-action aria-selected:font-semibold aria-selected:text-white"
-          >
-            {tipo.data.etiqueta}
-          </button>
-        ))}
+      <div class="fleet-scroll -mx-1 overflow-x-auto px-1 py-1">
+        <div
+          role="tablist"
+          aria-label="Tipo de vehículo"
+          class="inline-flex gap-1 rounded-pill bg-white p-1.25"
+        >
+          {flota.map((tipo, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${tipo.id}`}
+              aria-controls={`panel-${tipo.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              data-fleet-tab
+              class="shrink-0 cursor-pointer rounded-pill px-4.5 py-2.75 text-13 font-medium whitespace-nowrap text-ink transition-colors hover:bg-tint aria-selected:bg-action aria-selected:font-semibold aria-selected:text-white sm:px-5.5 sm:text-15"
+            >
+              {tipo.data.etiqueta}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
 
-    {flota.map((tipo, t) => {
-      const total = tipo.data.unidades.length;
-      return (
-        <div
-          role="tabpanel"
-          id={`panel-${tipo.id}`}
-          aria-labelledby={`tab-${tipo.id}`}
-          hidden={t !== 0}
-          data-fleet-panel
-          class="flex flex-col gap-gutter"
-        >
+    {flota.map((tipo, t) => (
+      <div
+        role="tabpanel"
+        id={`panel-${tipo.id}`}
+        aria-labelledby={`tab-${tipo.id}`}
+        hidden={t !== 0}
+        data-fleet-panel
+        class="grid grid-cols-1 overflow-hidden rounded-card-md bg-white lg:min-h-115 lg:grid-cols-[minmax(0,38fr)_minmax(0,62fr)]"
+      >
+        {/* Foto del vehículo elegido (derecha en desktop, arriba en móvil), con flechas y puntos */}
+        <div class="group relative aspect-4/3 w-full overflow-hidden sm:aspect-16/10 lg:col-start-2 lg:row-start-1 lg:aspect-auto lg:h-full">
           {tipo.data.unidades.map((unidad, u) => (
             <div
-              data-unit
-              hidden={u !== 0}
-              class="flex flex-wrap items-stretch gap-gutter"
-              aria-label={unidad.nombre}
-              role="group"
+              data-gallery
+              data-active={u === 0 ? "" : undefined}
+              aria-hidden={u === 0 ? undefined : "true"}
+              class="fleet-layer absolute inset-0"
             >
-              {/* Galería */}
-              <div class="flex min-w-0 flex-[1.6_1_520px] flex-col gap-gutter">
-                {/* Alto según la pantalla: la sección completa cabe sin scroll en laptops. */}
-                <div class="group relative h-72 overflow-hidden rounded-card-md sm:h-[clamp(220px,calc(100svh-380px),440px)]">
-                  <div aria-live="polite" class="absolute inset-0">
-                    {vistasFlota.map((vista, v) => (
-                      <PhotoPlaceholder
-                        data-slide
-                        hidden={v !== 0}
-                        image={unidad.fotos?.[vista.key]}
-                        alt={`Foto real de ${unidad.nombre}, ${vista.label.toLowerCase()}`}
-                        label={`${shortName(unidad.nombre).toLowerCase()} · ${vista.label.toLowerCase()}`}
-                        sizes="(min-width: 1024px) 60vw, 100vw"
-                        labelClass="bottom-gutter left-gutter max-w-[calc(50%-3rem)] truncate px-3 py-2"
-                        class="absolute! inset-0"
-                      >
-                        <span class="absolute top-gutter left-gutter rounded-pill bg-white px-3 py-2 text-xs font-semibold">
-                          {vista.label} · {v + 1} / {vistasFlota.length}
-                        </span>
-                      </PhotoPlaceholder>
-                    ))}
-                  </div>
-                  {/* Flechas de foto: a los lados, sutiles; más visibles al pasar el mouse. */}
-                  {[
-                    ["prev", "Foto anterior", "lucide:chevron-left", "left-gutter"],
-                    ["next", "Foto siguiente", "lucide:chevron-right", "right-gutter"],
-                  ].map(([dir, label, icon, side]) => (
-                    <button
-                      type="button"
-                      data-photo-prev={dir === "prev" ? "" : undefined}
-                      data-photo-next={dir === "next" ? "" : undefined}
-                      aria-label={label}
-                      class:list={[
-                        "absolute top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/70 text-ink opacity-75 backdrop-blur-sm transition duration-200 group-hover:opacity-100 hover:bg-white focus-visible:opacity-100",
-                        side,
-                      ]}
-                    >
-                      <Icon name={icon} size={20} aria-hidden="true" />
-                    </button>
-                  ))}
+              {vistasFlota.map((vista, v) => (
+                <PhotoPlaceholder
+                  data-slide
+                  data-active={v === 0 ? "" : undefined}
+                  aria-hidden={v === 0 ? undefined : "true"}
+                  image={unidad.fotos?.[vista.key]}
+                  alt={`${marcaModelo(unidad.nombre)}, ${vista.label.toLowerCase()}`}
+                  label={`${marcaModelo(unidad.nombre).toLowerCase()} · ${vista.label.toLowerCase()}`}
+                  sizes="(min-width: 1024px) 60vw, 100vw"
+                  labelClass="top-gutter right-gutter max-w-[calc(100%-8.5rem)] truncate px-3 py-2 max-sm:hidden"
+                  class="fleet-layer absolute! inset-0"
+                >
+                  <span class="absolute top-gutter left-gutter rounded-pill bg-white px-3 py-2 text-xs font-semibold">
+                    {vistaCorta(vista.label)} · {v + 1}/{vistasFlota.length}
+                  </span>
+                </PhotoPlaceholder>
+              ))}
+            </div>
+          ))}
 
-                  {/* Puntos: cuántas fotos hay y cuál se ve. También saltan a una foto. */}
-                  <div class="absolute bottom-gutter left-1/2 flex -translate-x-1/2 items-center rounded-pill bg-white/70 px-1.5 backdrop-blur-sm">
-                    {vistasFlota.map((vista, v) => (
-                      <button
-                        type="button"
-                        data-dot
-                        aria-current={v === 0 ? "true" : undefined}
-                        aria-label={`Ver foto ${v + 1} de ${vistasFlota.length}: ${vista.label}`}
-                        class="group/dot flex cursor-pointer items-center p-1.5"
-                      >
-                        <span class="block h-2 w-2 rounded-full bg-ink/25 transition-all duration-300 group-hover/dot:bg-ink/45 group-aria-[current=true]/dot:w-5 group-aria-[current=true]/dot:bg-action" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
+          {/* Flechas: a los lados, sutiles; más visibles al pasar el mouse. */}
+          {[
+            ["prev", "Foto anterior", "lucide:chevron-left", "left-gutter"],
+            ["next", "Foto siguiente", "lucide:chevron-right", "right-gutter"],
+          ].map(([dir, label, icon, side]) => (
+            <button
+              type="button"
+              data-photo={dir}
+              aria-label={label}
+              class:list={[
+                "absolute top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/75 text-ink opacity-80 backdrop-blur-sm transition duration-200 group-hover:opacity-100 hover:bg-white focus-visible:opacity-100",
+                side,
+              ]}
+            >
+              <Icon name={icon} size={20} aria-hidden="true" />
+            </button>
+          ))}
 
-                {/* Navegación entre unidades: en qué vehículo vas y flechas. */}
-                <div class="flex items-center justify-between gap-4">
-                  <p class="text-sm whitespace-nowrap text-muted">
-                    <strong class="font-display text-lg text-ink">
-                      {pad(u + 1)} / {pad(total)}
-                    </strong>
-                    &nbsp;{tipo.data.plural}
-                  </p>
-                  {total > 1 && (
-                    <div class="flex gap-2">
-                      <button
-                        type="button"
-                        data-unit-prev
-                        aria-label={`Ver ${tipo.data.singular} anterior`}
-                        class="flex size-12 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-action bg-white text-action transition-colors hover:bg-tint"
-                      >
-                        <Icon name="lucide:arrow-left" size={20} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        data-unit-next
-                        aria-label={`Ver siguiente ${tipo.data.singular}`}
-                        class="flex size-12 cursor-pointer items-center justify-center rounded-full bg-action text-white transition-colors hover:bg-action-hover"
-                      >
-                        <Icon name="lucide:arrow-right" size={20} aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
+          {/* Puntos: cuántas fotos hay y cuál se ve. También saltan a una foto. */}
+          <div class="absolute bottom-gutter left-1/2 flex -translate-x-1/2 items-center rounded-pill bg-white/75 px-1.5 backdrop-blur-sm">
+            {vistasFlota.map((vista, v) => (
+              <button
+                type="button"
+                data-dot
+                aria-current={v === 0 ? "true" : undefined}
+                aria-label={`Ver foto ${v + 1} de ${vistasFlota.length}: ${vista.label}`}
+                class="group/dot flex cursor-pointer items-center p-1.5"
+              >
+                <span class="block h-2 w-2 rounded-full bg-ink/25 transition-all duration-300 group-hover/dot:bg-ink/45 group-aria-current/dot:w-5 group-aria-current/dot:bg-action" />
+              </button>
+            ))}
+          </div>
+        </div>
 
-              {/* Ficha */}
-              <div class="flex min-w-0 flex-[1_1_320px] flex-col gap-3 rounded-card-md bg-white p-card">
-                <h3 class="font-display text-title font-extrabold">{unidad.nombre}</h3>
-                <p class="flex items-baseline gap-2.5 border-b border-line-soft pb-3">
-                  <strong class="font-display text-[clamp(36px,min(3.5vw,6vh),56px)] leading-none font-bold tracking-[-0.04em] text-brand">
-                    {unidad.capacidad}
-                  </strong>
-                  <span class="text-15 text-muted">pasajeros sentados</span>
-                </p>
-                {/* Datos en cuadrícula 2×2: etiqueta arriba, valor abajo, todo alineado a la izquierda. */}
-                <dl class="grid grid-cols-2 gap-x-5 gap-y-3.5 pt-1">
-                  {[
-                    ["Ideal para", tipo.data.idealPara],
-                    ["Equipamiento", unidad.equipamiento],
-                    ["Equipaje", tipo.data.equipaje],
-                    ["Modelo", unidad.modelo],
-                  ].map(([dt, dd]) => (
-                    <div class="flex min-w-0 flex-col gap-1">
-                      <dt class="text-xs text-muted">{dt}</dt>
-                      <dd class="text-sm leading-[1.4] font-semibold text-ink">{dd}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div class="mt-auto flex flex-col gap-1 border-t border-line-soft pt-3.5 text-13 leading-[1.5]">
-                  <p class="text-muted">¿No sabes cuál necesitas?</p>
-                  <a
-                    href={empresa.links.whatsapp}
-                    target="_blank"
-                    rel="noopener"
-                    class="self-start font-semibold underline underline-offset-2"
-                  >
-                    Dinos cuántas personas viajan y te recomendamos{" "}
-                    {/* "uno →" juntos: la flecha nunca queda sola en otra línea. */}
-                    <span class="whitespace-nowrap">
-                      uno
-                      <Icon
-                        name="lucide:arrow-right"
-                        size={16}
-                        aria-hidden="true"
-                        class="inline-block align-[-3px]"
-                      />
+        {/* Acordeón (izquierda en desktop): un vehículo por fila; el abierto, en blanco. */}
+        <div class="flex flex-col lg:col-start-1 lg:row-start-1">
+          {tipo.data.unidades.map((unidad, u) => (
+            <div class="fleet-item relative border-b border-line bg-canvas last:border-b-0 has-[[aria-expanded=true]]:bg-white lg:border-r lg:has-[[aria-expanded=true]]:border-r-transparent">
+              <h3 class="fleet-head">
+                <button
+                  type="button"
+                  id={`veh-${tipo.id}-${u}`}
+                  aria-controls={`unidad-${tipo.id}-${u}`}
+                  aria-expanded={u === 0 ? "true" : "false"}
+                  data-acc
+                  class="group flex h-full w-full cursor-pointer items-center justify-between gap-3 px-card py-4 text-left focus-visible:-outline-offset-3 aria-expanded:cursor-default"
+                >
+                  <span class="flex min-w-0 flex-col gap-0.5">
+                    <span class="font-display text-17 leading-tight font-bold text-ink transition-colors group-hover:text-action group-aria-expanded:group-hover:text-ink">
+                      {marcaModelo(unidad.nombre)}
                     </span>
-                  </a>
+                    <span class="text-13 text-muted">{unidad.capacidad} pasajeros</span>
+                  </span>
+                  <Icon
+                    name="lucide:chevron-down"
+                    size={20}
+                    aria-hidden="true"
+                    class="shrink-0 text-muted transition-transform duration-200 group-aria-expanded:rotate-180 group-aria-expanded:text-action"
+                  />
+                </button>
+              </h3>
+              <div
+                role="region"
+                id={`unidad-${tipo.id}-${u}`}
+                aria-labelledby={`veh-${tipo.id}-${u}`}
+                data-open={u === 0 ? "" : undefined}
+                inert={u !== 0}
+                data-region
+                class="fleet-acc fleet-region grid"
+              >
+                <div class="fleet-body min-h-0 overflow-hidden">
+                  <div class="flex flex-col gap-3.5 px-card pb-card">
+                    <p class="flex items-center gap-2.5 border-b border-line-soft pb-3.5">
+                      <strong class="font-display text-[clamp(36px,3.5vw,48px)] leading-none font-bold tracking-[-0.04em] text-brand">
+                        {unidad.capacidad}
+                      </strong>
+                      <span class="text-15 leading-tight text-muted">pasajeros sentados</span>
+                    </p>
+                    <dl class="grid grid-cols-2 gap-x-5 gap-y-3.5">
+                      {[
+                        ["Ideal para", tipo.data.idealPara],
+                        ["Equipamiento", unidad.equipamiento],
+                        ["Equipaje", tipo.data.equipaje],
+                        ["Modelo", unidad.modelo],
+                      ].map(([dt, dd], i) => (
+                        <div
+                          class:list={["flex min-w-0 flex-col gap-1", i < 2 && "max-sm:col-span-2"]}
+                        >
+                          <dt class="text-xs text-muted">{dt}</dt>
+                          <dd class="text-sm leading-[1.4] font-semibold text-ink">{dd}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
                 </div>
               </div>
             </div>
           ))}
         </div>
-      );
-    })}
+      </div>
+    ))}
   </div>
 </Section>
 
 <script>
+  /** Muestra una capa (galería o foto) y oculta las demás, con fundido por CSS. */
+  const showLayer = (layers: HTMLElement[], index: number) => {
+    layers.forEach((layer, i) => {
+      layer.toggleAttribute("data-active", i === index);
+      if (i === index) layer.removeAttribute("aria-hidden");
+      else layer.setAttribute("aria-hidden", "true");
+    });
+  };
+
+  /** Fundido corto al mostrar un panel (se reinicia si ya estaba corriendo). */
+  const fadeIn = (el: HTMLElement | undefined) => {
+    if (!el) return;
+    el.classList.remove("fleet-fade");
+    void el.offsetWidth;
+    el.classList.add("fleet-fade");
+  };
+
   document.querySelectorAll<HTMLElement>("[data-fleet]").forEach((fleet) => {
-    const tabs = [...fleet.querySelectorAll<HTMLButtonElement>("[data-fleet-tab]")];
+    const typeTabs = [...fleet.querySelectorAll<HTMLElement>("[data-fleet-tab]")];
     const panels = [...fleet.querySelectorAll<HTMLElement>("[data-fleet-panel]")];
+    const resets: Array<() => void> = [];
 
-    // ── Pestañas (patrón WAI-ARIA, activación automática) ──
-    const selectTab = (index: number, focus = false) => {
-      tabs.forEach((tab, i) => {
-        const selected = i === index;
-        tab.setAttribute("aria-selected", String(selected));
-        tab.tabIndex = selected ? 0 : -1;
-        const panel = panels[i];
-        if (panel) panel.hidden = !selected;
+    // ── Vehículos (acordeón) y fotos (flechas y puntos) de cada tipo ──
+    panels.forEach((panel, p) => {
+      const galleries = [...panel.querySelectorAll<HTMLElement>("[data-gallery]")];
+      const dots = [...panel.querySelectorAll<HTMLElement>("[data-dot]")];
+      const heads = [...panel.querySelectorAll<HTMLElement>("[data-acc]")];
+      const regions = [...panel.querySelectorAll<HTMLElement>("[data-region]")];
+      let current = 0;
+      let photo = 0;
+
+      const showPhoto = (index: number) => {
+        const slides = [
+          ...(galleries[current]?.querySelectorAll<HTMLElement>("[data-slide]") ?? []),
+        ];
+        photo = (index + slides.length) % slides.length;
+        showLayer(slides, photo);
+        dots.forEach((dot, i) => {
+          if (i === photo) dot.setAttribute("aria-current", "true");
+          else dot.removeAttribute("aria-current");
+        });
+      };
+
+      const showUnit = (index: number) => {
+        current = index;
+        heads.forEach((head, i) => head.setAttribute("aria-expanded", String(i === index)));
+        regions.forEach((region, i) => {
+          region.toggleAttribute("data-open", i === index);
+          region.inert = i !== index;
+        });
+        showLayer(galleries, index);
+        showPhoto(0);
+      };
+
+      heads.forEach((head, i) =>
+        head.addEventListener("click", () => {
+          if (i !== current) showUnit(i);
+        }),
+      );
+      dots.forEach((dot, i) => dot.addEventListener("click", () => showPhoto(i)));
+      panel
+        .querySelector("[data-photo=prev]")
+        ?.addEventListener("click", () => showPhoto(photo - 1));
+      panel
+        .querySelector("[data-photo=next]")
+        ?.addEventListener("click", () => showPhoto(photo + 1));
+
+      // Al cambiar de tipo: vuelve al primer vehículo y a su primera vista.
+      resets[p] = () => showUnit(0);
+    });
+
+    // ── Pestañas de tipo (WAI-ARIA, activación automática con flechas, Inicio y Fin) ──
+    const selectType = (index: number) => {
+      typeTabs.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
       });
-      if (focus) tabs[index]?.focus();
+      panels.forEach((panel, i) => (panel.hidden = i !== index));
+      resets[index]?.();
+      fadeIn(panels[index]);
     };
-
-    tabs.forEach((tab, i) => {
-      tab.addEventListener("click", () => selectTab(i));
+    typeTabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => selectType(i));
       tab.addEventListener("keydown", (event) => {
-        const last = tabs.length - 1;
+        const last = typeTabs.length - 1;
         const next: Record<string, number> = {
           ArrowRight: i === last ? 0 : i + 1,
           ArrowLeft: i === 0 ? last : i - 1,
@@ -250,53 +310,103 @@ const shortName = (nombre: string) => nombre.split(" · ")[0] ?? nombre;
         const target = next[event.key];
         if (target === undefined) return;
         event.preventDefault();
-        selectTab(target, true);
-      });
-    });
-
-    // ── Unidades y galería por pestaña ──
-    panels.forEach((panel) => {
-      const units = [...panel.querySelectorAll<HTMLElement>("[data-unit]")];
-      let current = 0;
-
-      // Cada unidad trae su propio contador y flechas; al cambiar, el foco pasa
-      // a la misma flecha de la unidad nueva (la anterior queda oculta).
-      const showUnit = (index: number, focusSelector?: string) => {
-        current = (index + units.length) % units.length;
-        units.forEach((unit, i) => (unit.hidden = i !== current));
-        if (focusSelector) units[current]?.querySelector<HTMLElement>(focusSelector)?.focus();
-      };
-
-      panel.querySelectorAll("[data-unit-prev]").forEach((button) => {
-        button.addEventListener("click", () => showUnit(current - 1, "[data-unit-prev]"));
-      });
-      panel.querySelectorAll("[data-unit-next]").forEach((button) => {
-        button.addEventListener("click", () => showUnit(current + 1, "[data-unit-next]"));
-      });
-
-      units.forEach((unit) => {
-        const slides = [...unit.querySelectorAll<HTMLElement>("[data-slide]")];
-        const dots = [...unit.querySelectorAll<HTMLButtonElement>("[data-dot]")];
-        let photo = 0;
-
-        const showPhoto = (index: number) => {
-          photo = (index + slides.length) % slides.length;
-          slides.forEach((slide, i) => (slide.hidden = i !== photo));
-          dots.forEach((dot, i) => {
-            if (i === photo) dot.setAttribute("aria-current", "true");
-            else dot.removeAttribute("aria-current");
-          });
-        };
-
-        dots.forEach((dot, i) => dot.addEventListener("click", () => showPhoto(i)));
-
-        unit
-          .querySelector("[data-photo-prev]")
-          ?.addEventListener("click", () => showPhoto(photo - 1));
-        unit
-          .querySelector("[data-photo-next]")
-          ?.addEventListener("click", () => showPhoto(photo + 1));
+        selectType(target);
+        typeTabs[target]?.focus();
       });
     });
   });
 </script>
+
+<style>
+  /* Fila de pestañas: se desliza de lado si no cabe, sin barra de scroll visible. */
+  .fleet-scroll {
+    scrollbar-width: none;
+  }
+
+  .fleet-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Galerías y fotos apiladas: la activa se ve; el cambio es un fundido corto. */
+  .fleet-layer {
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+
+  .fleet-layer[data-active] {
+    opacity: 1;
+  }
+
+  /* Acordeón: abre y cierra animando la fila de la rejilla (0fr ↔ 1fr), sin medir alturas. */
+  .fleet-acc {
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 200ms ease;
+  }
+
+  .fleet-acc[data-open] {
+    grid-template-rows: 1fr;
+  }
+
+  /* Filas: las cerradas en gris suave; la abierta pasa a blanco y pierde su borde derecho,
+     así se ve conectada con la foto. */
+  .fleet-item {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  @media (min-width: 64rem) {
+    /* Altura fija del bloque (lg:min-h-115). Si sobra espacio (tipos con pocos vehículos), se
+       reparte entre todas las filas en vez de quedar en blanco al final: las cerradas crecen
+       con el nombre centrado y los datos del abierto se centran en el suyo. */
+    .fleet-item {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+    }
+
+    .fleet-head {
+      flex: 1 1 auto;
+    }
+
+    .fleet-item:has([aria-expanded="true"]) .fleet-head {
+      flex: none;
+    }
+
+    .fleet-item:has([aria-expanded="true"]) .fleet-region {
+      flex: 1 1 auto;
+    }
+
+    .fleet-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+  }
+
+  .fleet-fade {
+    animation: fleet-fade 180ms ease;
+  }
+
+  @keyframes fleet-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Con "reducir movimiento": el acordeón cambia sin animar altura; fundidos un poco más lentos. */
+  @media (prefers-reduced-motion: reduce) {
+    .fleet-acc,
+    .fleet-item::before {
+      transition: none;
+    }
+
+    .fleet-layer {
+      transition-duration: 300ms;
+    }
+
+    .fleet-fade {
+      animation-duration: 300ms;
+    }
+  }
+</style>
