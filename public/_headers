@@ -12,7 +12,7 @@
 #  - form-action 'none': el sitio no tiene formularios.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-DPJeLkiVupZMykdjMXdGueZgFhjV67ud688z0BqHD60=' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-P5HmX56vCYK8r0Z4gpMbA5uxZYt/26QYOnSMvTRCyzU=' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

@@ -158,7 +158,7 @@
 
 /*
  * ── Modo oscuro ─────────────────────────────────────────────
- * El tema lo pone en <html data-theme="…"> el script inline de Base.astro antes de pintar:
+ * claro por defecto; oscuro solo si el visitante lo eligió con el botón sol/luna del nav (queda guardado).
  * la elección guardada (botón sol/luna del nav) o, si no hay, la preferencia del sistema.
  * Solo se redefinen los tokens: todas las utilidades (bg-panel, text-muted…) cambian solas.
  * Contrastes AA revisados: texto normal ≥ 4.5:1 sobre canvas, panel y surface.

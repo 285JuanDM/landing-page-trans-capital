@@ -40,20 +40,17 @@ const cfBeacon = PUBLIC_CF_ANALYTICS_TOKEN
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     <Seo title={title} description={description} noindex={noindex} schema={schema} />
     <!-- Antes de pintar (sin parpadeo):
-         1. Tema: el guardado con el botón sol/luna o, si no hay, el del sistema (ver src/lib/theme.ts).
+         1. Tema: claro por defecto; oscuro solo si se eligió con el botón sol/luna (ver src/lib/theme.ts).
          2. Aparición al hacer scroll; sin JS no se oculta nada. Si el script principal no
             llega a correr en 4 s, se muestra todo igual.
          ⚠️ La CSP (public/_headers) lo permite por su hash: si lo cambias, actualiza el hash. -->
     <script is:inline>
       {
-        let theme;
+        let theme = "light";
         try {
-          theme = localStorage.getItem("theme");
+          if (localStorage.getItem("theme") === "dark") theme = "dark";
         } catch {
-          theme = null; // sin almacenamiento: se usa el del sistema
-        }
-        if (theme !== "dark" && theme !== "light") {
-          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          theme = "light"; // sin almacenamiento: claro
         }
         document.documentElement.dataset.theme = theme;
       }

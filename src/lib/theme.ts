@@ -2,28 +2,17 @@
  * Modo claro / oscuro.
  *
  * El tema inicial lo pone el script inline de Base.astro (antes de pintar, sin parpadeo):
- * la elección guardada en localStorage o, si no hay, la preferencia del sistema.
- * Aquí se conectan los botones [data-theme-toggle] (sol/luna del nav):
- *   - al pulsar, alternan el tema y guardan la elección;
- *   - mientras no haya elección guardada, el sitio sigue los cambios del sistema.
- * Los botones usan aria-pressed (true = modo oscuro activo).
+ * claro por defecto (sin importar la preferencia del sistema); oscuro solo si el visitante
+ * lo eligió antes y quedó guardado en localStorage.
+ * Aquí se conectan los botones [data-theme-toggle] (sol/luna del nav): al pulsar,
+ * alternan el tema y guardan la elección. Usan aria-pressed (true = modo oscuro activo).
  */
 const KEY = "theme";
 type Theme = "light" | "dark";
 
 const root = document.documentElement;
-const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 const current = (): Theme => (root.dataset.theme === "dark" ? "dark" : "light");
-
-const stored = (): Theme | null => {
-  try {
-    const value = localStorage.getItem(KEY);
-    return value === "dark" || value === "light" ? value : null;
-  } catch {
-    return null;
-  }
-};
 
 const apply = (theme: Theme, buttons: HTMLElement[]) => {
   root.dataset.theme = theme;
@@ -45,8 +34,4 @@ export function initThemeToggle() {
       }
     }),
   );
-
-  systemDark.addEventListener("change", (event) => {
-    if (!stored()) apply(event.matches ? "dark" : "light", buttons);
-  });
 }
