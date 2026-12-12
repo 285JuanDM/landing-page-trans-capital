@@ -53,7 +53,7 @@ const vistaCorta = (label: string) => label.split(" · ")[0] ?? label;
         <div
           role="tablist"
           aria-label="Tipo de vehículo"
-          class="inline-flex gap-1 rounded-pill bg-white p-1.25"
+          class="inline-flex gap-1 rounded-pill bg-surface p-1.25"
         >
           {flota.map((tipo, i) => (
             <button
@@ -64,7 +64,7 @@ const vistaCorta = (label: string) => label.split(" · ")[0] ?? label;
               aria-selected={i === 0 ? "true" : "false"}
               tabindex={i === 0 ? 0 : -1}
               data-fleet-tab
-              class="shrink-0 cursor-pointer rounded-pill px-4.5 py-2.75 text-13 font-medium whitespace-nowrap text-ink transition-colors hover:bg-tint aria-selected:bg-action aria-selected:font-semibold aria-selected:text-white sm:px-5.5 sm:text-15"
+              class="shrink-0 cursor-pointer rounded-pill px-4.5 py-2.75 text-13 font-medium whitespace-nowrap text-ink transition-colors hover:bg-tint aria-selected:bg-action aria-selected:font-semibold aria-selected:text-on-action sm:px-5.5 sm:text-15"
             >
               {tipo.data.etiqueta}
             </button>
@@ -80,7 +80,7 @@ const vistaCorta = (label: string) => label.split(" · ")[0] ?? label;
         aria-labelledby={`tab-${tipo.id}`}
         hidden={t !== 0}
         data-fleet-panel
-        class="grid grid-cols-1 overflow-hidden rounded-card-md bg-white lg:min-h-115 lg:grid-cols-[minmax(0,38fr)_minmax(0,62fr)]"
+        class="grid grid-cols-1 overflow-hidden rounded-card-md bg-surface lg:min-h-115 lg:grid-cols-[minmax(0,38fr)_minmax(0,62fr)]"
       >
         {/* Foto del vehículo elegido (derecha en desktop, arriba en móvil), con flechas y puntos */}
         <div class="group relative aspect-4/3 w-full overflow-hidden sm:aspect-16/10 lg:col-start-2 lg:row-start-1 lg:aspect-auto lg:h-full">
@@ -103,7 +103,7 @@ const vistaCorta = (label: string) => label.split(" · ")[0] ?? label;
                   labelClass="top-gutter right-gutter max-w-[calc(100%-8.5rem)] truncate px-3 py-2 max-sm:hidden"
                   class="fleet-layer absolute! inset-0"
                 >
-                  <span class="absolute top-gutter left-gutter rounded-pill bg-white px-3 py-2 text-xs font-semibold">
+                  <span class="absolute top-gutter left-gutter rounded-pill bg-surface px-3 py-2 text-xs font-semibold">
                     {vistaCorta(vista.label)} · {v + 1}/{vistasFlota.length}
                   </span>
                 </PhotoPlaceholder>
@@ -121,7 +121,7 @@ const vistaCorta = (label: string) => label.split(" · ")[0] ?? label;
               data-photo={dir}
               aria-label={label}
               class:list={[
-                "absolute top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/75 text-ink opacity-80 backdrop-blur-sm transition duration-200 group-hover:opacity-100 hover:bg-white focus-visible:opacity-100",
+                "absolute top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-surface/75 text-ink opacity-80 backdrop-blur-sm transition duration-200 group-hover:opacity-100 hover:bg-surface focus-visible:opacity-100",
                 side,
               ]}
             >
@@ -130,7 +130,7 @@ const vistaCorta = (label: string) => label.split(" · ")[0] ?? label;
           ))}
 
           {/* Puntos: cuántas fotos hay y cuál se ve. También saltan a una foto. */}
-          <div class="absolute bottom-gutter left-1/2 flex -translate-x-1/2 items-center rounded-pill bg-white/75 px-1.5 backdrop-blur-sm">
+          <div class="absolute bottom-gutter left-1/2 flex -translate-x-1/2 items-center rounded-pill bg-surface/75 px-1.5 backdrop-blur-sm">
             {vistasFlota.map((vista, v) => (
               <button
                 type="button"
@@ -148,7 +148,7 @@ const vistaCorta = (label: string) => label.split(" · ")[0] ?? label;
         {/* Acordeón (izquierda en desktop): un vehículo por fila; el abierto, en blanco. */}
         <div class="flex flex-col lg:col-start-1 lg:row-start-1">
           {tipo.data.unidades.map((unidad, u) => (
-            <div class="fleet-item relative border-b border-line bg-canvas last:border-b-0 has-[[aria-expanded=true]]:bg-white lg:border-r lg:has-[[aria-expanded=true]]:border-r-transparent">
+            <div class="fleet-item relative border-b border-line bg-canvas last:border-b-0 has-[[aria-expanded=true]]:bg-surface lg:border-r lg:has-[[aria-expanded=true]]:border-r-transparent">
               <h3 class="fleet-head">
                 <button
                   type="button"

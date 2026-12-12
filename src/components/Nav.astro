@@ -50,30 +50,45 @@ const empresa = await getEmpresa();
         ))}
       </nav>
 
-      <div class="hidden nav:block">
-        <Button href={empresa.links.whatsapp} size="sm" variant="outline" whatsapp>
-          Cotizar
-        </Button>
-      </div>
+      <div class="flex items-center gap-1.5 nav:gap-2.5">
+        <!-- Modo claro / oscuro (ver src/lib/theme.ts). Luna en claro, sol en oscuro. -->
+        <button
+          type="button"
+          data-theme-toggle
+          aria-pressed="false"
+          aria-label="Modo oscuro"
+          title="Cambiar entre modo claro y oscuro"
+          class="flex size-10 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-tint hover:text-action"
+        >
+          <Icon name="lucide:moon" size={19} aria-hidden="true" class="dark:hidden" />
+          <Icon name="lucide:sun" size={19} aria-hidden="true" class="hidden dark:block" />
+        </button>
 
-      <button
-        type="button"
-        data-menu-toggle
-        aria-controls="menu-movil"
-        aria-expanded="false"
-        aria-label="Abrir menú"
-        class="flex size-10 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-tint nav:hidden"
-      >
-        <Icon name="lucide:menu" size={22} aria-hidden="true" data-icon-open />
-        <Icon name="lucide:x" size={22} aria-hidden="true" data-icon-close class="hidden" />
-      </button>
+        <div class="hidden nav:block">
+          <Button href={empresa.links.whatsapp} size="sm" variant="outline" whatsapp>
+            Cotizar
+          </Button>
+        </div>
+
+        <button
+          type="button"
+          data-menu-toggle
+          aria-controls="menu-movil"
+          aria-expanded="false"
+          aria-label="Abrir menú"
+          class="flex size-10 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-tint nav:hidden"
+        >
+          <Icon name="lucide:menu" size={22} aria-hidden="true" data-icon-open />
+          <Icon name="lucide:x" size={22} aria-hidden="true" data-icon-close class="hidden" />
+        </button>
+      </div>
     </div>
 
     <nav
       id="menu-movil"
       aria-label="Menú móvil"
       hidden
-      class="pointer-events-auto mt-2 -mr-2 -ml-5 flex-col rounded-card border border-line bg-white px-5 pt-2 pb-5 text-17 font-medium shadow-float [&:not([hidden])]:flex nav:hidden!"
+      class="pointer-events-auto mt-2 -mr-2 -ml-5 flex-col rounded-card border border-line bg-surface px-5 pt-2 pb-5 text-17 font-medium shadow-float [&:not([hidden])]:flex nav:hidden!"
     >
       {mainNav.map((link, i) => (
         <a

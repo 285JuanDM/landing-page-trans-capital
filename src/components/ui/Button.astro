@@ -35,9 +35,9 @@ const {
 } = Astro.props;
 
 const variants: Record<Variant, string> = {
-  primary: "bg-action text-white hover:bg-action-hover hover:text-white",
+  primary: "bg-action text-on-action hover:bg-action-hover hover:text-on-action",
   outline: "border-[1.5px] border-action text-action hover:bg-tint hover:text-action",
-  light: "bg-white text-deep hover:bg-tint hover:text-deep",
+  light: "bg-white text-deep hover:bg-tint hover:text-deep dark:hover:bg-on-deep",
 };
 
 // El botón con borde resta 1px de padding para medir igual que el relleno (como en el diseño).

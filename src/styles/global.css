@@ -15,6 +15,11 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
+  /* Superficies que cambian con el tema: tarjetas (blanco en claro) y texto sobre botones
+     verdes (blanco en claro). `white` queda como blanco literal (texto sobre paneles deep). */
+  --color-surface: #ffffff;
+  --color-on-action: #ffffff;
+
   /* Marca */
   --color-brand: #1a914a; /* isotipo, acentos, textos grandes */
   --color-action: #157a3e; /* botones y enlaces (AA con blanco) */
@@ -149,6 +154,53 @@
       transform: translateX(-50%);
     }
   }
+}
+
+/*
+ * ── Modo oscuro ─────────────────────────────────────────────
+ * El tema lo pone en <html data-theme="…"> el script inline de Base.astro antes de pintar:
+ * la elección guardada (botón sol/luna del nav) o, si no hay, la preferencia del sistema.
+ * Solo se redefinen los tokens: todas las utilidades (bg-panel, text-muted…) cambian solas.
+ * Contrastes AA revisados: texto normal ≥ 4.5:1 sobre canvas, panel y surface.
+ * Para retoques puntuales existe la variante `dark:` (abajo).
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-surface: #1f2c24;
+  --color-on-action: #052012; /* en oscuro el botón es verde claro con texto oscuro */
+
+  --color-brand: #2ea05c;
+  --color-action: #4fc681;
+  --color-action-hover: #74d69c;
+  --color-tint: #19321f;
+  --color-canvas: #131b16;
+  --color-panel: #19241d;
+  --color-photo: #25342b;
+
+  --color-ink: #e4ece6;
+  --color-ink-strong: #c5d0c9;
+  --color-muted: #98a69d;
+  --color-ink-soft: #7d8a82;
+
+  --color-line: #2f4036;
+  --color-line-soft: #27362d;
+
+  --color-map: #1b2820;
+  --color-map-grid: #24332a;
+  --color-icon-bg: #1d3a28;
+
+  --color-illus-light: #3f9c64;
+  --color-illus-sun: #d9a43e;
+
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.45);
+  --shadow-pin: 0 8px 20px rgb(0 0 0 / 0.5);
 }
 
 @layer base {

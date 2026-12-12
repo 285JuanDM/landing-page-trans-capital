@@ -39,10 +39,25 @@ const cfBeacon = PUBLIC_CF_ANALYTICS_TOKEN
     <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     <Seo title={title} description={description} noindex={noindex} schema={schema} />
-    <!-- Activa la aparición al hacer scroll antes de pintar (sin parpadeo); sin JS no se oculta nada.
-         Si el script principal no llega a correr en 4 s, se muestra todo igual.
+    <!-- Antes de pintar (sin parpadeo):
+         1. Tema: el guardado con el botón sol/luna o, si no hay, el del sistema (ver src/lib/theme.ts).
+         2. Aparición al hacer scroll; sin JS no se oculta nada. Si el script principal no
+            llega a correr en 4 s, se muestra todo igual.
          ⚠️ La CSP (public/_headers) lo permite por su hash: si lo cambias, actualiza el hash. -->
     <script is:inline>
+      {
+        let theme;
+        try {
+          theme = localStorage.getItem("theme");
+        } catch {
+          theme = null; // sin almacenamiento: se usa el del sistema
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      }
+
       if ("IntersectionObserver" in window) {
         const root = document.documentElement;
         root.classList.add("reveal-ready");
@@ -63,7 +78,7 @@ const cfBeacon = PUBLIC_CF_ANALYTICS_TOKEN
   <body id="top">
     <a
       href="#contenido"
-      class="fixed top-3 left-3 z-50 -translate-y-24 rounded-pill bg-action px-5 py-3 text-sm font-semibold text-white no-underline focus:translate-y-0"
+      class="fixed top-3 left-3 z-50 -translate-y-24 rounded-pill bg-action px-5 py-3 text-sm font-semibold text-on-action no-underline focus:translate-y-0"
     >
       Saltar al contenido
     </a>
@@ -76,6 +91,8 @@ const cfBeacon = PUBLIC_CF_ANALYTICS_TOKEN
       import { initMarquees } from "@/lib/marquee";
       import { initMagnetic } from "@/lib/magnetic";
       import { initReveal } from "@/lib/reveal";
+      import { initThemeToggle } from "@/lib/theme";
+      initThemeToggle();
       initMarquees();
       initMagnetic();
       initReveal();
