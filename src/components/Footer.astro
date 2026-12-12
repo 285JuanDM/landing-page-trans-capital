@@ -1,4 +1,13 @@
 ---
+/**
+ * Pie de página: franja oscura de borde a borde con las esquinas superiores redondeadas;
+ * el contenido sigue la misma rejilla de las secciones (px-page → max-w-site → px-inset).
+ *
+ *   1. Marca (logo + cobertura) y tres columnas: Navegación, Contacto (con íconos) y Empresa.
+ *   2. Barra inferior: derechos, enlaces legales y botón redondo para volver arriba.
+ *
+ * Todos los datos salen de empresa.yaml; nada inventado.
+ */
 import { Icon } from "astro-icon/components";
 import logoBlanco from "@/assets/logo-blanco.svg?url";
 import { getEmpresa } from "@/lib/empresa";
@@ -6,12 +15,39 @@ import { footerNav } from "@/lib/navigation";
 
 const empresa = await getEmpresa();
 const year = new Date().getFullYear();
-const linkClass = "py-0.5 text-on-deep no-underline hover:text-white";
+const headingClass = "text-xs font-semibold tracking-[0.14em] text-on-deep-accent uppercase";
+const linkClass =
+  "inline-flex items-center gap-1.5 py-0.5 text-on-deep no-underline transition-colors hover:text-white";
+
+const contacto = [
+  {
+    icon: "lucide:message-circle",
+    label: "WhatsApp",
+    texto: empresa.telefono.visible,
+    href: empresa.links.whatsapp,
+    externo: true,
+  },
+  {
+    icon: "lucide:mail",
+    label: "Correo",
+    texto: empresa.correo,
+    href: empresa.links.mailto,
+    externo: false,
+  },
+  {
+    icon: "lucide:map-pin",
+    label: "Dirección",
+    texto: `${empresa.direccion.lugar}, ${empresa.direccion.municipio}`,
+    href: undefined,
+    externo: false,
+  },
+];
 ---
 
-<footer class="mt-section bg-deep px-page pt-panel pb-7 text-on-deep">
-  <div class="mx-auto flex max-w-site flex-col gap-12 px-inset">
-    <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-10">
+<footer class="mt-section rounded-t-panel bg-deep px-page pt-panel pb-7 text-on-deep max-nav:pb-27">
+  <div class="mx-auto flex max-w-site flex-col gap-10 px-inset sm:gap-12">
+    <!-- 1. Marca + columnas -->
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)] lg:gap-16">
       <div class="flex flex-col gap-4">
         <img
           src={logoBlanco}
@@ -20,43 +56,86 @@ const linkClass = "py-0.5 text-on-deep no-underline hover:text-white";
           height="34"
           class="h-8.5 w-auto self-start"
         />
-        <p class="text-13 leading-[1.8]">
-          {empresa.razonSocial}
-          <br />
-          NIT {empresa.nit}
-          <br />
-          Resolución de habilitación {empresa.habilitacion.resolucion}
+        <p class="max-w-[34ch] text-15 leading-[1.6]">
+          Transporte especial en {empresa.cobertura.resumen}.
         </p>
       </div>
 
-      <nav aria-label="Pie de página" class="flex flex-col gap-2 text-sm">
-        <h2 class="text-13 font-bold text-white">Empresa</h2>
-        {footerNav.map((link) => (
-          <a href={link.href} class={linkClass}>
-            {link.label}
-          </a>
-        ))}
-      </nav>
+      <div class="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)] sm:gap-10">
+        <nav aria-label="Pie de página" class="flex flex-col gap-3 text-sm">
+          <h2 class={headingClass}>Navegación</h2>
+          <ul class="flex flex-col gap-1.5">
+            {footerNav.map((link) => (
+              <li>
+                <a href={link.href} class={linkClass}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-      <div class="flex flex-col gap-2 text-sm">
-        <h2 class="text-13 font-bold text-white">Contacto</h2>
-        <a href={empresa.links.whatsapp} target="_blank" rel="noopener" class={linkClass}>
-          {empresa.telefono.visible}
-        </a>
-        <a href={empresa.links.mailto} class={linkClass}>
-          {empresa.correo}
-        </a>
-        <span>
-          {empresa.direccion.lugar}, {empresa.direccion.municipio}
-        </span>
+        {/* En móvil: Navegación y Empresa lado a lado; Contacto debajo, a todo el ancho. */}
+        <div class="col-span-2 flex flex-col gap-3 text-sm max-sm:order-last sm:col-span-1">
+          <h2 class={headingClass}>Contacto</h2>
+          <ul class="flex flex-col gap-3">
+            {contacto.map((item) => {
+              const contenido = (
+                <>
+                  <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/8 text-on-deep-accent transition-colors group-hover:bg-white/14">
+                    <Icon name={item.icon} size={16} aria-hidden="true" />
+                  </span>
+                  <span class="min-w-0 break-words">
+                    <span class="sr-only">{item.label}: </span>
+                    {item.texto}
+                  </span>
+                </>
+              );
+              return (
+                <li>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      class="group flex items-center gap-3 text-on-deep no-underline transition-colors hover:text-white"
+                      {...(item.externo ? { target: "_blank", rel: "noopener" } : {})}
+                    >
+                      {contenido}
+                    </a>
+                  ) : (
+                    <span class="flex items-center gap-3">{contenido}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div class="flex flex-col gap-3 text-sm">
+          <h2 class={headingClass}>Empresa</h2>
+          <dl class="flex flex-col gap-2.5 leading-snug">
+            <div>
+              <dt class="sr-only">Razón social</dt>
+              <dd class="text-white">{empresa.razonSocial}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-on-deep/75">NIT</dt>
+              <dd>{empresa.nit}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-on-deep/75">Resolución de habilitación</dt>
+              <dd>{empresa.habilitacion.resolucion}</dd>
+            </div>
+          </dl>
+        </div>
       </div>
     </div>
 
-    <div class="flex flex-wrap justify-between gap-3 border-t border-deep-line pt-5.5 text-13 max-nav:pb-20">
-      <p>
-        © {year} {empresa.razonSocial}. Todos los derechos reservados.
-      </p>
-      <div class="flex flex-wrap gap-5">
+    <!-- 2. Barra inferior -->
+    <div class="flex items-center justify-between gap-6 border-t border-deep-line pt-5.5 text-13">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <p class="basis-full lg:basis-auto lg:pr-3">
+          © {year} {empresa.razonSocial}. Todos los derechos reservados.
+        </p>
         <a href="/politica-de-privacidad" class="py-0.5 text-on-deep underline hover:text-white">
           Política de privacidad
         </a>
@@ -66,13 +145,14 @@ const linkClass = "py-0.5 text-on-deep no-underline hover:text-white";
         >
           Tratamiento de datos
         </a>
-        <a
-          href="#top"
-          class="inline-flex items-center gap-1.5 py-0.5 text-on-deep underline hover:text-white"
-        >
-          Volver arriba <Icon name="lucide:arrow-up" size={14} aria-hidden="true" />
-        </a>
       </div>
+      <a
+        href="#top"
+        aria-label="Volver arriba"
+        class="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/8 text-white no-underline transition-colors hover:bg-action hover:text-white"
+      >
+        <Icon name="lucide:arrow-up" size={18} aria-hidden="true" />
+      </a>
     </div>
   </div>
 </footer>
