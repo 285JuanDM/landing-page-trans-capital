@@ -76,7 +76,6 @@ const flota = defineCollection({
       etiqueta: z.string(),
       singular: z.string(),
       plural: z.string(),
-      categoria: z.string(),
       idealPara: z.string(),
       equipaje: z.string(),
       unidades: z
@@ -86,6 +85,8 @@ const flota = defineCollection({
             capacidad: z.number().int().positive(),
             modelo: z.string(),
             equipamiento: z.string(),
+            /** Foto lateral sin fondo (PNG/WebP con transparencia) para la tarjeta del carrusel. */
+            recorte: image().optional(),
             fotos: z
               .object({
                 frente: image().optional(),

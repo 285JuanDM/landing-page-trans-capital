@@ -1,0 +1,67 @@
+---
+/**
+ * Silueta lateral de un vehículo (mirando a la derecha), usada mientras no haya la foto
+ * sin fondo (`recorte` en flota.yaml). Cambia de largo y de frente según el tipo:
+ * bus (largo, frente recto), buseta (mediano) y microbús (corto, con capó inclinado).
+ * Es decorativa: quien la usa pone el texto alternativo.
+ */
+interface Props {
+  tipo: string;
+  class?: string;
+}
+
+const { tipo, class: className } = Astro.props;
+
+const formas: Record<string, { x0: number; x1: number; slope: number; ventanas: number }> = {
+  buses: { x0: 16, x1: 384, slope: 4, ventanas: 7 },
+  busetas: { x0: 56, x1: 344, slope: 16, ventanas: 5 },
+  microbuses: { x0: 70, x1: 330, slope: 36, ventanas: 4 },
+};
+const { x0, x1, slope, ventanas } = formas[tipo] ?? { x0: 16, x1: 384, slope: 4, ventanas: 7 };
+
+const top = 28;
+const bottom = 122;
+const front = x1 - slope;
+const body = [
+  `M${x0},${top + 12}`,
+  `Q${x0},${top} ${x0 + 12},${top}`,
+  `L${front},${top}`,
+  `Q${front + slope * 0.4},${top} ${x1},${top + slope}`,
+  `L${x1},${bottom - 10}`,
+  `Q${x1},${bottom} ${x1 - 10},${bottom}`,
+  `L${x0 + 8},${bottom}`,
+  `Q${x0},${bottom} ${x0},${bottom - 8}`,
+  "Z",
+].join(" ");
+
+// Ventanas laterales repartidas entre la cola y el parabrisas.
+const desde = x0 + 18;
+const hasta = front - 30;
+const gap = 6;
+const ancho = (hasta - desde - gap * (ventanas - 1)) / ventanas;
+const ventanasX = Array.from({ length: ventanas }, (_, i) => desde + i * (ancho + gap));
+
+const parabrisas = `${front - 22},40 ${front - 2},40 ${x1 - 5},${Math.max(40, top + slope + 6)} ${x1 - 5},76 ${front - 22},76`;
+const ruedas = [x0 + 60, x1 - 64];
+---
+
+<svg viewBox="0 0 400 156" aria-hidden="true" class={className}>
+  <ellipse cx={(x0 + x1) / 2} cy="142" rx={(x1 - x0) / 2} ry="7" class="fill-ink/12" />
+  <path
+    d={body}
+    class="fill-white stroke-line dark:fill-ink-strong dark:stroke-transparent"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+  {ventanasX.map((x) => (
+    <rect x={x} y="40" width={ancho} height="36" rx="5" class="fill-deep/85" />
+  ))}
+  <polygon points={parabrisas} class="fill-deep/85" stroke-linejoin="round" />
+  <rect x={x0} y="88" width={x1 - x0} height="7" class="fill-action/80" />
+  {ruedas.map((cx) => (
+    <g>
+      <circle cx={cx} cy={bottom} r="21" class="fill-[#1d2420]" />
+      <circle cx={cx} cy={bottom} r="8" class="fill-[#c9d1cc]" />
+    </g>
+  ))}
+</svg>

@@ -9,13 +9,17 @@
 #     lado: ../assets/flota/bus-01-lado.jpg
 #     atras: ../assets/flota/bus-01-atras.jpg
 #     interior: ../assets/flota/bus-01-interior.jpg
+#
+# Y una foto lateral SIN FONDO (PNG o WebP con transparencia, mirando a la derecha) para la
+# tarjeta del carrusel; mientras no esté, se dibuja una silueta del tipo de vehículo:
+#   recorte: ../assets/flota/bus-01-recorte.png
+#
 
 - id: buses
   orden: 1
   etiqueta: Buses
   singular: bus
   plural: buses
-  categoria: Bus · grupos grandes
   idealPara: Rutas de personal, eventos y matrimonios
   equipaje: Bodega inferior
   unidades:
@@ -37,7 +41,6 @@
   etiqueta: Microbuses
   singular: microbús
   plural: microbuses
-  categoria: Microbús · grupos pequeños
   idealPara: Grupos pequeños y traslados cortos
   equipaje: Maletero trasero
   unidades:
@@ -55,7 +58,6 @@
   etiqueta: Busetas
   singular: buseta
   plural: busetas
-  categoria: Buseta · grupos medianos
   idealPara: Rutas escolares, paseos y grupos medianos
   equipaje: Portaequipaje
   unidades:

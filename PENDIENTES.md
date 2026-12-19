@@ -60,6 +60,7 @@ Todas van en `src/assets/` (JPG o PNG de buena resolución; el sitio genera AVIF
 
 - [ ] **Hero**: foto o video de la flota en ruta por la Sabana (formato panorámico 16:7).
 - [ ] **Flota**: 4 fotos por unidad (frente, lado, atrás, interior · pasillo) → `src/assets/flota/` y `flota.yaml`.
+- [ ] **Flota (tarjetas)**: 1 foto lateral **sin fondo** por unidad (PNG/WebP con transparencia, mirando a la derecha) → `recorte` en `flota.yaml`.
 - [ ] **Conductor** para la sección Seguridad → `seguridad.yaml` (`conductores.imagen`).
 - [ ] **Tira de "Quiénes somos"** (6 fotos): equipo de trabajo, conductores, oficina, flota en patio, mantenimiento, servicio en evento → `empresa.yaml` (`nosotros.fotos`).
 
