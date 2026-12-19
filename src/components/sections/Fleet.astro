@@ -97,117 +97,121 @@ const grupos = flota.map((tipo, t) => ({
       </div>
     </div>
 
-    <!-- 2. Paneles: tarjeta del tipo + vehículos -->
-    {grupos.map(({ tipo, numero, rango, vehiculos }, g) => (
-      <div
-        role="tabpanel"
-        id={`panel-${tipo.id}`}
-        aria-labelledby={`tab-${tipo.id}`}
-        hidden={g !== 0}
-        data-fleet-panel
-      >
-        <ul class="fleet-grid grid gap-x-4 gap-y-28 pt-2 sm:gap-x-5 lg:pt-24">
-          <li class="flex flex-col rounded-card-lg bg-deep p-5 text-on-deep max-lg:col-span-full sm:p-6 sm:max-lg:flex-row sm:max-lg:items-end sm:max-lg:gap-10 dark:bg-icon-bg">
-            <span
-              aria-hidden="true"
-              class="font-display text-[64px] leading-none font-extrabold tracking-[-0.05em] text-white/10 max-lg:hidden"
-            >
-              {numero}
-            </span>
-            <div class="flex flex-1 flex-col gap-3 lg:mt-auto lg:pt-10">
-              <h3 class="font-display text-[28px] leading-none font-extrabold text-white">
-                {tipo.data.etiqueta}
-              </h3>
-              <p class="text-sm leading-[1.5]">{tipo.data.idealPara}.</p>
-            </div>
-            <dl class="mt-5 grid shrink-0 grid-cols-2 gap-x-8 gap-y-3 border-t border-deep-line pt-4 text-sm sm:max-lg:mt-0 sm:max-lg:border-t-0 sm:max-lg:pt-0">
-              <div class="flex flex-col gap-0.5">
-                <dt class="text-xs text-on-deep/75">Vehículos</dt>
-                <dd class="font-display text-xl font-bold text-white">{vehiculos.length}</dd>
+    <!-- 2. Paneles: tarjeta del tipo + vehículos. En desktop van apilados en la misma celda
+         (los ocultos, invisibles): todos miden lo del más alto y las tarjetas no cambian de
+         tamaño al cambiar de tab. -->
+    <div class="fleet-panels">
+      {grupos.map(({ tipo, numero, rango, vehiculos }, g) => (
+        <div
+          role="tabpanel"
+          id={`panel-${tipo.id}`}
+          aria-labelledby={`tab-${tipo.id}`}
+          data-inactive={g !== 0 ? "" : undefined}
+          data-fleet-panel
+        >
+          <ul class="fleet-grid grid gap-x-4 gap-y-28 pt-2 sm:gap-x-5 lg:pt-24">
+            <li class="flex flex-col rounded-card-lg bg-deep p-5 text-on-deep max-lg:col-span-full sm:p-6 sm:max-lg:flex-row sm:max-lg:items-end sm:max-lg:gap-10 dark:bg-icon-bg">
+              <span
+                aria-hidden="true"
+                class="font-display text-[64px] leading-none font-extrabold tracking-[-0.05em] text-white/10 max-lg:hidden"
+              >
+                {numero}
+              </span>
+              <div class="flex flex-1 flex-col gap-3 lg:mt-auto lg:pt-10">
+                <h3 class="font-display text-[28px] leading-none font-extrabold text-white">
+                  {tipo.data.etiqueta}
+                </h3>
+                <p class="text-sm leading-[1.5]">{tipo.data.idealPara}.</p>
               </div>
-              <div class="flex flex-col gap-0.5">
-                <dt class="text-xs text-on-deep/75">Pasajeros</dt>
-                <dd class="font-display text-xl font-bold whitespace-nowrap text-on-deep-accent">
-                  {rango}
-                </dd>
-              </div>
-            </dl>
-          </li>
-
-          {vehiculos.map(({ id, unidad, modelo }) => (
-            <li class="fleet-card group relative flex flex-col rounded-card-lg border border-line-soft px-5 pb-5 transition duration-300 hover:-translate-y-1 hover:shadow-float sm:px-6 sm:pb-6">
-              {/* Foto sin fondo (o silueta) que sobresale por arriba de la tarjeta. */}
-              <div class="-mt-24 flex h-36 items-end justify-center">
-                {unidad.recorte ? (
-                  <Image
-                    src={unidad.recorte}
-                    alt=""
-                    widths={[400, 800].filter((w) => w <= (unidad.recorte?.width ?? 0))}
-                    sizes="380px"
-                    class="h-auto w-[min(118%,380px)] max-w-none object-contain drop-shadow-lg transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
-                ) : (
-                  <VehicleSilhouette
-                    tipo={tipo.id}
-                    class="h-auto w-[min(118%,380px)] max-w-none transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
-                )}
-              </div>
-
-              <div class="mt-4 flex flex-col gap-1">
-                <span class="text-xs font-semibold tracking-[0.08em] text-action uppercase">
-                  {capitalizar(tipo.data.singular)}
-                </span>
-                <h4 class="font-display text-xl leading-tight font-bold text-ink">
-                  {/* Botón que cubre toda la tarjeta: abre la ficha. */}
-                  <button
-                    type="button"
-                    data-fleet-open={`ficha-${id}`}
-                    aria-haspopup="dialog"
-                    class="cursor-pointer text-left after:absolute after:inset-0 after:rounded-card-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-action"
-                  >
-                    {modelo}
-                  </button>
-                </h4>
-              </div>
-
-              <ul class="mt-4 mb-5 flex flex-col gap-2 text-sm text-ink">
-                {[
-                  ["lucide:calendar", `Modelo ${unidad.modelo}`],
-                  ["lucide:luggage", tipo.data.equipaje],
-                  ["lucide:air-vent", unidad.equipamiento],
-                ].map(([icon, texto]) => (
-                  <li class="flex items-start gap-2.5">
-                    <Icon
-                      name={icon}
-                      size={16}
-                      aria-hidden="true"
-                      class="mt-0.5 shrink-0 text-action"
-                    />
-                    <span class="leading-snug">{texto}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div class="mt-auto flex items-end justify-between gap-4 border-t border-line-soft pt-4">
-                <p class="flex items-baseline gap-1.5">
-                  <strong class="font-display text-[34px] leading-none font-bold tracking-[-0.04em] text-brand">
-                    {unidad.capacidad}
-                  </strong>
-                  <span class="text-sm text-muted">pasajeros</span>
-                </p>
-                <span
-                  aria-hidden="true"
-                  class="flex size-10 shrink-0 items-center justify-center rounded-full bg-tint text-action transition-colors group-hover:bg-action group-hover:text-on-action"
-                >
-                  <Icon name="lucide:arrow-up-right" size={18} />
-                </span>
-              </div>
+              <dl class="mt-5 grid shrink-0 grid-cols-2 gap-x-8 gap-y-3 border-t border-deep-line pt-4 text-sm sm:max-lg:mt-0 sm:max-lg:border-t-0 sm:max-lg:pt-0">
+                <div class="flex flex-col gap-0.5">
+                  <dt class="text-xs text-on-deep/75">Vehículos</dt>
+                  <dd class="font-display text-xl font-bold text-white">{vehiculos.length}</dd>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                  <dt class="text-xs text-on-deep/75">Pasajeros</dt>
+                  <dd class="font-display text-xl font-bold whitespace-nowrap text-on-deep-accent">
+                    {rango}
+                  </dd>
+                </div>
+              </dl>
             </li>
-          ))}
-        </ul>
-      </div>
-    ))}
+
+            {vehiculos.map(({ id, unidad, modelo }) => (
+              <li class="fleet-card group relative flex flex-col rounded-card-lg border border-line-soft px-5 pb-5 transition duration-300 hover:-translate-y-1 hover:shadow-float sm:px-6 sm:pb-6">
+                {/* Foto sin fondo (o silueta) que sobresale por arriba de la tarjeta. */}
+                <div class="-mt-24 flex h-36 items-end justify-center">
+                  {unidad.recorte ? (
+                    <Image
+                      src={unidad.recorte}
+                      alt=""
+                      widths={[400, 800].filter((w) => w <= (unidad.recorte?.width ?? 0))}
+                      sizes="380px"
+                      class="h-auto w-[min(118%,380px)] max-w-none object-contain drop-shadow-lg transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                  ) : (
+                    <VehicleSilhouette
+                      tipo={tipo.id}
+                      class="h-auto w-[min(118%,380px)] max-w-none transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                  )}
+                </div>
+
+                <div class="mt-4 flex flex-col gap-1">
+                  <span class="text-xs font-semibold tracking-[0.08em] text-action uppercase">
+                    {capitalizar(tipo.data.singular)}
+                  </span>
+                  <h4 class="font-display text-xl leading-tight font-bold text-ink">
+                    {/* Botón que cubre toda la tarjeta: abre la ficha. */}
+                    <button
+                      type="button"
+                      data-fleet-open={`ficha-${id}`}
+                      aria-haspopup="dialog"
+                      class="cursor-pointer text-left after:absolute after:inset-0 after:rounded-card-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-action"
+                    >
+                      {modelo}
+                    </button>
+                  </h4>
+                </div>
+
+                <ul class="mt-4 mb-5 flex flex-col gap-2 text-sm text-ink">
+                  {[
+                    ["lucide:calendar", `Modelo ${unidad.modelo}`],
+                    ["lucide:luggage", tipo.data.equipaje],
+                    ["lucide:air-vent", unidad.equipamiento],
+                  ].map(([icon, texto]) => (
+                    <li class="flex items-start gap-2.5">
+                      <Icon
+                        name={icon}
+                        size={16}
+                        aria-hidden="true"
+                        class="mt-0.5 shrink-0 text-action"
+                      />
+                      <span class="leading-snug">{texto}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div class="mt-auto flex items-end justify-between gap-4 border-t border-line-soft pt-4">
+                  <p class="flex items-baseline gap-1.5">
+                    <strong class="font-display text-[34px] leading-none font-bold tracking-[-0.04em] text-brand">
+                      {unidad.capacidad}
+                    </strong>
+                    <span class="text-sm text-muted">pasajeros</span>
+                  </p>
+                  <span
+                    aria-hidden="true"
+                    class="flex size-10 shrink-0 items-center justify-center rounded-full bg-tint text-action transition-colors group-hover:bg-action group-hover:text-on-action"
+                  >
+                    <Icon name="lucide:arrow-up-right" size={18} />
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
 
     <!-- 3. Fichas (una por vehículo) -->
     {grupos.map(({ tipo, vehiculos }) =>
@@ -429,7 +433,7 @@ const grupos = flota.map((tipo, t) => ({
         tab.setAttribute("aria-selected", String(i === index));
         tab.tabIndex = i === index ? 0 : -1;
       });
-      panels.forEach((panel, i) => (panel.hidden = i !== index));
+      panels.forEach((panel, i) => panel.toggleAttribute("data-inactive", i !== index));
       fadeIn(panels[index]);
     };
     tabs.forEach((tab, i) => {
@@ -518,6 +522,34 @@ const grupos = flota.map((tipo, t) => ({
         transparent 70%
       ),
       var(--color-surface);
+  }
+
+  /* data-inactive y no [hidden]: la base de Tailwind fuerza [hidden] a display: none
+     !important dentro de una capa, y eso no se puede anular para apilar los paneles. */
+  [data-fleet-panel][data-inactive] {
+    display: none;
+  }
+
+  /* Desktop: paneles apilados en la misma celda; el oculto sigue ocupando espacio pero no se
+     ve ni se lee (visibility: hidden). El ul llena el alto para que su fila se estire.
+     Desde 80rem: más angosto, Buses (4 tarjetas) pasa a dos filas y estiraría a los demás. */
+  @media (min-width: 80rem) {
+    .fleet-panels {
+      display: grid;
+    }
+
+    .fleet-panels > [data-fleet-panel] {
+      grid-area: 1 / 1;
+    }
+
+    .fleet-panels > [data-fleet-panel][data-inactive] {
+      display: block;
+      visibility: hidden;
+    }
+
+    .fleet-panels .fleet-grid {
+      height: 100%;
+    }
   }
 
   .fleet-fade {
