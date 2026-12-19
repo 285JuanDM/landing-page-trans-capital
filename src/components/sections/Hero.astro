@@ -1,15 +1,4 @@
 ---
-/**
- * Hero centrado: título, texto y botón; debajo va el marquee de clientes.
- *
- * Fondo (decorativo, solo CSS): un gran anillo de luz cuya curva superior pasa sobre el
- * título, como una cúpula, sobre un degradado suave que se funde con la página.
- *   - .hero-bg      capa a todo el ancho, desde el borde superior de la página
- *   - .hero-ring    anillo: interior más claro y borde con brillo
- *   - .hero-ring-in segundo anillo, más pequeño, para dar profundidad
- *   - .hero-sparks  destellos rayados sobre el borde, solo a los lados (giran despacio)
- * Sin giro si el usuario prefiere reducir el movimiento.
- */
 import Section from "@/components/ui/Section.astro";
 import Button from "@/components/ui/Button.astro";
 import { getEmpresa } from "@/lib/empresa";
@@ -17,19 +6,8 @@ import { getEmpresa } from "@/lib/empresa";
 const empresa = await getEmpresa();
 ---
 
-<Section id="inicio" spacing="panel" aria-labelledby="h-hero" class="relative isolate">
-  <div
-    aria-hidden="true"
-    class="hero-bg pointer-events-none absolute inset-x-0 -top-18 -bottom-24 -z-10 overflow-hidden"
-  >
-    <div class="hero-ring">
-      <div class="hero-ring-in"></div>
-      <div class="hero-sparks">
-        <div class="hero-sparks-lines"></div>
-      </div>
-    </div>
-  </div>
-
+<!-- Hero solo con texto y botón; debajo va el marquee de clientes. -->
+<Section id="inicio" spacing="panel" aria-labelledby="h-hero">
   <div class="flex flex-col items-center gap-6 pt-10 pb-8 text-center sm:pt-16 sm:pb-12">
     <h1 id="h-hero" class="max-w-[21ch] font-display text-display-hero font-extrabold text-ink">
       Movemos personas. <span class="text-brand">Construimos confianza.</span>
@@ -45,108 +23,3 @@ const empresa = await getEmpresa();
     </Button>
   </div>
 </Section>
-
-<style>
-  /* Colores del efecto (claro); el modo oscuro los redefine abajo. */
-  .hero-bg {
-    --hero-top: color-mix(in srgb, var(--color-deep) 15%, var(--color-canvas));
-    --hero-mid: color-mix(in srgb, var(--color-deep) 9%, var(--color-canvas));
-    --hero-core: rgb(255 255 255 / 0.95);
-    --hero-glow: rgb(255 255 255 / 0.9);
-    --hero-rim: rgb(255 255 255);
-    --hero-tint: color-mix(in srgb, var(--color-brand) 14%, transparent);
-    --hero-spark: rgb(255 255 255 / 0.95);
-
-    background: linear-gradient(
-      180deg,
-      var(--hero-top) 0%,
-      var(--hero-mid) 55%,
-      var(--color-canvas) 100%
-    );
-    /* Se funde con la página por abajo (entra un poco bajo los logos de clientes). */
-    mask-image: linear-gradient(180deg, #000 72%, transparent);
-  }
-
-  :global([data-theme="dark"]) .hero-bg {
-    --hero-top: color-mix(in srgb, var(--color-brand) 14%, var(--color-canvas));
-    --hero-mid: color-mix(in srgb, var(--color-brand) 6%, var(--color-canvas));
-    --hero-core: color-mix(in srgb, var(--color-canvas) 84%, var(--color-action));
-    --hero-glow: color-mix(in srgb, var(--color-action) 22%, transparent);
-    --hero-rim: color-mix(in srgb, var(--color-action) 55%, transparent);
-    --hero-tint: color-mix(in srgb, var(--color-action) 12%, transparent);
-    --hero-spark: color-mix(in srgb, var(--color-action) 50%, transparent);
-  }
-
-  /* Anillo: centrado, con la parte de arriba sobre el título (como una cúpula); más ancho
-     que la pantalla en móvil. */
-  .hero-ring {
-    position: absolute;
-    top: 88%;
-    left: 50%;
-    width: clamp(900px, 84%, 1760px);
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    border-radius: 50%;
-    background:
-      radial-gradient(closest-side, var(--hero-core) 0%, var(--hero-core) 55%, transparent 100%),
-      radial-gradient(closest-side at 50% 40%, var(--hero-tint), transparent 70%);
-    box-shadow:
-      inset 0 0 0 2px var(--hero-rim),
-      inset 0 0 60px 14px var(--hero-glow),
-      0 0 70px 18px var(--hero-glow),
-      0 0 0 1px var(--hero-rim);
-  }
-
-  .hero-ring-in {
-    position: absolute;
-    inset: 7%;
-    border-radius: 50%;
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--hero-rim) 60%, transparent),
-      0 0 40px 4px color-mix(in srgb, var(--hero-glow) 50%, transparent);
-  }
-
-  /* Destellos: solo en los costados del borde (a la izquierda y a la derecha, a media altura). */
-  .hero-sparks {
-    position: absolute;
-    inset: -2.5%;
-    mask-image: conic-gradient(
-      transparent 0deg 38deg,
-      #000 62deg,
-      transparent 100deg 260deg,
-      #000 298deg,
-      transparent 322deg 360deg
-    );
-  }
-
-  /* Líneas finas radiales, recortadas a una banda sobre el borde del anillo. */
-  .hero-sparks-lines {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: repeating-conic-gradient(
-      var(--hero-spark) 0deg 0.22deg,
-      transparent 0.22deg 0.8deg
-    );
-    mask-image: radial-gradient(
-      closest-side,
-      transparent 90%,
-      #000 94%,
-      #000 97.5%,
-      transparent 100%
-    );
-    animation: hero-sparks 140s linear infinite;
-  }
-
-  @keyframes hero-sparks {
-    to {
-      rotate: 1turn;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-sparks-lines {
-      animation: none;
-    }
-  }
-</style>
