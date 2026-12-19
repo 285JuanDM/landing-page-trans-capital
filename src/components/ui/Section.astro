@@ -52,6 +52,18 @@ const spacingClass: Record<Spacing, string> = {
   none: "",
 };
 
+/**
+ * Al llegar desde un enlace del menú (/#flota…) se descuenta el espacio superior de la sección
+ * (la barra se queda arriba de la página), para que el contenido quede cerca del borde
+ * (~6rem), no tan abajo. Con panel, queda arriba el borde del panel (~2rem).
+ */
+const anchorClass =
+  spacing === "section"
+    ? tone
+      ? "scroll-mt-[calc(2rem-var(--spacing-section))]"
+      : "scroll-mt-[calc(6rem-var(--spacing-section))]"
+    : "";
+
 const toneClass: Record<Tone, string> = {
   panel: "bg-panel",
   tint: "bg-tint",
@@ -59,7 +71,7 @@ const toneClass: Record<Tone, string> = {
 };
 ---
 
-<section class:list={["px-page", spacingClass[spacing], className]} {...rest}>
+<section class:list={["px-page", spacingClass[spacing], anchorClass, className]} {...rest}>
   {tone ? (
     <div class="mx-auto max-w-site px-inset">
       <div

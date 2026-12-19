@@ -2,15 +2,8 @@
 /**
  * Navegación principal: franja a todo el ancho, integrada con la página.
  *
- * - Arriba de la página es transparente y holgada (72px). Al bajar se compacta (56px), se
- *   separa 8px del borde y se vuelve una pastilla del ancho del contenido (no de la pantalla),
- *   en el tono de la página, translúcida, con borde fino; sin sombra.
- *   Es fija (fixed) con un espacio reservado debajo, para que el cambio de alto no mueva
- *   el contenido.
- * - Se esconde al bajar (después de los primeros 120px) y vuelve apenas se sube, con un
- *   deslizamiento de 0.3s. No se esconde con el menú abierto ni con foco de teclado dentro.
- * - Al usar un enlace interno (#sección) se esconde durante el desplazamiento, sin importar
- *   la dirección, para que la sección destino quede completa en pantalla.
+ * - Estática: va arriba de la página (72px, transparente) y se queda ahí; al bajar, se va
+ *   con la página (no sigue al scroll).
  * - Marca la sección en la que está el usuario (aria-current="location").
  * - Desde 960px (breakpoint `nav`) muestra enlaces + CTA; por debajo, menú hamburguesa.
  */
@@ -23,9 +16,9 @@ import { mainNav } from "@/lib/navigation";
 const empresa = await getEmpresa();
 ---
 
-<!-- Espacio que ocupa la barra fija en su alto inicial (72px) -->
+<!-- Espacio que ocupa la barra (72px), que va encima, posicionada arriba de la página -->
 <div aria-hidden="true" class="h-18"></div>
-<header data-site-nav class="nav-header pointer-events-none fixed inset-x-0 top-0 z-30 px-page">
+<header data-site-nav class="nav-header pointer-events-none absolute inset-x-0 top-0 z-30 px-page">
   <!--
     La barra ocupa el ancho del contenido (no toda la pantalla), con extremos redondos
     concéntricos con el botón: este queda a 8px del borde arriba, abajo y a la derecha.
@@ -123,11 +116,6 @@ const empresa = await getEmpresa();
 
     let ticking = false;
     let current = "";
-    let lastY = window.scrollY;
-    // Mientras dura el desplazamiento hacia un enlace interno, la barra se mantiene escondida.
-    let navigating = false;
-    let navigatingTimer = 0;
-    const focusVisibleInside = () => header.querySelector(":focus-visible") !== null;
 
     /** Sección actual: la última cuyo inicio ya pasó el 35 % superior de la pantalla. */
     const updateActive = () => {
@@ -148,31 +136,12 @@ const empresa = await getEmpresa();
 
     const update = () => {
       ticking = false;
-      const y = window.scrollY;
-      header.toggleAttribute("data-scrolled", y > 8);
-
-      // Esconder al bajar, mostrar al subir (con un margen para no parpadear).
-      const delta = y - lastY;
-      if (navigating) {
-        lastY = y;
-      } else if (Math.abs(delta) > 4) {
-        const keep = y < 120 || header.hasAttribute("data-open") || focusVisibleInside();
-        header.toggleAttribute("data-hidden", delta > 0 && !keep);
-        lastY = y;
-      }
-      if (y < 120) header.removeAttribute("data-hidden");
-
       updateActive();
     };
 
     window.addEventListener(
       "scroll",
       () => {
-        // Fin del desplazamiento de un enlace interno: 150 ms sin scroll.
-        if (navigating) {
-          window.clearTimeout(navigatingTimer);
-          navigatingTimer = window.setTimeout(() => (navigating = false), 150);
-        }
         if (!ticking) {
           ticking = true;
           requestAnimationFrame(update);
@@ -181,22 +150,6 @@ const empresa = await getEmpresa();
       { passive: true },
     );
     window.addEventListener("resize", updateActive, { passive: true });
-    // Si el foco de teclado entra a la barra, se muestra.
-    header.addEventListener("focusin", () => {
-      if (focusVisibleInside()) header.removeAttribute("data-hidden");
-    });
-
-    // Enlaces internos: esconder la barra durante el desplazamiento (si el destino no es el inicio).
-    for (const a of links) {
-      a.addEventListener("click", () => {
-        const target = document.querySelector<HTMLElement>(a.hash);
-        if (!target || target.getBoundingClientRect().top + window.scrollY < 120) return;
-        navigating = true;
-        header.setAttribute("data-hidden", "");
-        window.clearTimeout(navigatingTimer);
-        navigatingTimer = window.setTimeout(() => (navigating = false), 1500);
-      });
-    }
     update();
   }
 
@@ -245,33 +198,12 @@ const empresa = await getEmpresa();
 </script>
 
 <style>
-  .nav-header {
-    transition:
-      padding-top 280ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 300ms ease;
-  }
-
-  /* Escondida al bajar: se desliza hacia arriba fuera de la pantalla. */
-  .nav-header[data-hidden] {
-    transform: translateY(-110%);
-  }
-
-  /* Con "reducir movimiento": el mismo deslizamiento, más lento. */
-  @media (prefers-reduced-motion: reduce) {
-    .nav-header {
-      transition:
-        padding-top 280ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 500ms ease;
-    }
-  }
-
-  /* Al bajar, la barra se separa 8px del borde superior. */
-  .nav-header[data-scrolled],
+  /* Con el menú móvil abierto, la barra se separa 8px del borde superior. */
   .nav-header[data-open] {
     padding-top: 0.5rem;
   }
 
-  /* Arriba: transparente. Al bajar: tono de la página translúcido + borde fino. */
+  /* Transparente; solo con el menú móvil abierto: tono de la página translúcido + borde fino. */
   .nav-bar {
     border: 1px solid transparent;
     transition:
@@ -280,17 +212,11 @@ const empresa = await getEmpresa();
       backdrop-filter 250ms ease;
   }
 
-  /* Holgada arriba (72px), compacta al bajar (56px). */
+  /* Siempre del mismo alto (72px). */
   .nav-row {
     height: 4.5rem;
-    transition: height 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .nav-header[data-scrolled] .nav-row {
-    height: 3.5rem;
-  }
-
-  .nav-header[data-scrolled] .nav-bar,
   .nav-header[data-open] .nav-bar {
     background-color: color-mix(in srgb, var(--color-canvas) 82%, transparent);
     border-color: var(--color-line);
