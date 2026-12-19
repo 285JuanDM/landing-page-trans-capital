@@ -80,43 +80,43 @@
   /* Títulos (Manrope 800): tamaño, alto de línea y tracking.
      Escala compacta: crecen con el ancho (vw) pero se limitan por la altura (vh),
      para que en laptops de pantalla baja (1366×768) el primer pantallazo respire. */
-  --text-display-hero: clamp(36px, min(4vw, 7.5vh), 64px);
+  --text-display-hero: clamp(36px, min(calc(4 * var(--vw)), calc(7.5 * var(--vh))), 64px);
   --text-display-hero--line-height: 1.02;
   --text-display-hero--letter-spacing: -0.04em;
-  --text-display-about: clamp(30px, min(3.3vw, 6.5vh), 50px);
+  --text-display-about: clamp(30px, min(calc(3.3 * var(--vw)), calc(6.5 * var(--vh))), 50px);
   --text-display-about--line-height: 1.03;
   --text-display-about--letter-spacing: -0.04em;
-  --text-display-cta: clamp(30px, min(3.2vw, 6.5vh), 48px);
+  --text-display-cta: clamp(30px, min(calc(3.2 * var(--vw)), calc(6.5 * var(--vh))), 48px);
   --text-display-cta--line-height: 1.03;
   --text-display-cta--letter-spacing: -0.04em;
-  --text-display-section: clamp(28px, min(2.8vw, 5.5vh), 42px);
+  --text-display-section: clamp(28px, min(calc(2.8 * var(--vw)), calc(5.5 * var(--vh))), 42px);
   --text-display-section--line-height: 1.05;
   --text-display-section--letter-spacing: -0.035em;
-  --text-display-stat: clamp(40px, 3.5vw, 56px);
+  --text-display-stat: clamp(40px, calc(3.5 * var(--vw)), 56px);
   --text-display-stat--line-height: 1;
   --text-display-stat--letter-spacing: -0.04em;
-  --text-title: clamp(20px, 1.8vw, 27px);
+  --text-title: clamp(20px, calc(1.8 * var(--vw)), 27px);
   --text-title--line-height: 1.15;
   --text-title--letter-spacing: -0.025em;
-  --text-title-sm: clamp(20px, 1.6vw, 24px);
+  --text-title-sm: clamp(20px, calc(1.6 * var(--vw)), 24px);
   --text-title-sm--line-height: 1.2;
   --text-title-sm--letter-spacing: -0.02em;
-  --text-quote: clamp(17px, 1.35vw, 20px);
+  --text-quote: clamp(17px, calc(1.35 * var(--vw)), 20px);
   --text-quote--line-height: 1.4;
-  --text-lead: clamp(15px, 1.15vw, 18px);
+  --text-lead: clamp(15px, calc(1.15 * var(--vw)), 18px);
   --text-lead--line-height: 1.6;
 
   /* ── Espaciado (decisión aprobada) ─────────────────────── */
-  --spacing-page: clamp(16px, 3vw, 32px); /* borde de página (g) */
-  --spacing-inset: clamp(20px, 3.5vw, 56px); /* margen interno del contenido (i) */
+  --spacing-page: clamp(16px, calc(3 * var(--vw)), 32px); /* borde de página (g) */
+  --spacing-inset: clamp(20px, calc(3.5 * var(--vw)), 56px); /* margen interno del contenido (i) */
   /* Entre secciones (s): bastante mayor que el espacio interno (heading/panel),
      para que cada sección se lea como un bloque aparte. */
-  --spacing-section: clamp(88px, 10vw, 152px);
+  --spacing-section: clamp(88px, calc(10 * var(--vw)), 152px);
   /* Padding de paneles (p) y título → contenido (h): también se limitan por la altura,
      para que Flota y Seguridad quepan completas en pantallas bajas. */
-  --spacing-panel: clamp(32px, min(4.5vw, 6vh), 72px);
-  --spacing-heading: clamp(20px, min(2.6vw, 4vh), 36px);
-  --spacing-card: clamp(18px, 1.8vw, 26px); /* padding de tarjetas (c) */
+  --spacing-panel: clamp(32px, min(calc(4.5 * var(--vw)), calc(6 * var(--vh))), 72px);
+  --spacing-heading: clamp(20px, min(calc(2.6 * var(--vw)), calc(4 * var(--vh))), 36px);
+  --spacing-card: clamp(18px, calc(1.8 * var(--vw)), 26px); /* padding de tarjetas (c) */
   --spacing-gutter: 12px; /* separación entre tarjetas (k) */
   --spacing-card-inner: calc(
     var(--spacing-card) - var(--spacing-gutter)
@@ -158,8 +158,7 @@
 
 /*
  * ── Modo oscuro ─────────────────────────────────────────────
- * claro por defecto; oscuro solo si el visitante lo eligió con el botón sol/luna del nav (queda guardado).
- * la elección guardada (botón sol/luna del nav) o, si no hay, la preferencia del sistema.
+ * Claro por defecto; oscuro solo si el visitante lo eligió con el botón sol/luna del nav (queda guardado).
  * Solo se redefinen los tokens: todas las utilidades (bg-panel, text-muted…) cambian solas.
  * Contrastes AA revisados: texto normal ≥ 4.5:1 sobre canvas, panel y surface.
  * Para retoques puntuales existe la variante `dark:` (abajo).
@@ -168,6 +167,29 @@
 
 :root {
   color-scheme: light;
+  /* Alto real de la pantalla. Con el zoom de laptops (abajo) las unidades vh/vw también se
+     reducen; estas variables lo compensan (modal de flota). */
+  --screen-h: 100svh;
+  --screen-dh: 100dvh;
+  /* 1vw y 1vh "reales": los tamaños de los tokens (títulos, espacios) usan estas variables
+     en lugar de vw/vh, para que con el zoom se vean igual que con el zoom del navegador. */
+  --vw: 1vw;
+  --vh: 1vh;
+}
+
+/*
+ * Laptops pequeñas (1024–1600 px de ancho, con mouse): la página se ve como con el zoom del
+ * navegador al 80 %, que es como mejor luce en esas pantallas. Tablets, celulares y pantallas
+ * más grandes quedan al 100 %.
+ */
+@media (min-width: 1024px) and (max-width: 1600px) and (hover: hover) and (pointer: fine) {
+  :root {
+    zoom: 0.8;
+    --screen-h: calc(100svh / 0.8);
+    --screen-dh: calc(100dvh / 0.8);
+    --vw: calc(1vw / 0.8);
+    --vh: calc(1vh / 0.8);
+  }
 }
 
 :root[data-theme="dark"] {

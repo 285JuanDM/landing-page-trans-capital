@@ -55,8 +55,13 @@ function setup(root: HTMLElement) {
     if (e.pointerType === "mouse") hovering = false;
   });
 
+  // Con el zoom de laptops (global.css), el puntero se mueve en px de pantalla y la pista en
+  // px de la página: se convierte para que el logo siga al dedo/mouse.
+  let zoom = 1;
+
   root.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
+    zoom = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
     dragging = true;
     moved = 0;
     dragVelocity = 0;
@@ -68,7 +73,7 @@ function setup(root: HTMLElement) {
 
   root.addEventListener("pointermove", (e) => {
     if (!dragging) return;
-    const dx = e.clientX - lastX;
+    const dx = (e.clientX - lastX) / zoom;
     const dt = (e.timeStamp - lastTime) / 1000;
     offset += dx;
     moved += Math.abs(dx);

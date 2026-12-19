@@ -216,7 +216,7 @@ const grupos = flota.map((tipo, t) => ({
           id={`ficha-${id}`}
           data-fleet-dialog
           aria-labelledby={`ficha-${id}-titulo`}
-          class="fleet-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(100%-2rem,76rem)] overflow-y-auto overscroll-contain rounded-panel-sm bg-surface p-0 text-ink shadow-float backdrop:bg-deep/60 backdrop:backdrop-blur-sm"
+          class="fleet-dialog m-auto max-h-[calc(var(--screen-dh)-2rem)] w-[min(100%-2rem,76rem)] overflow-y-auto overscroll-contain rounded-panel-sm bg-surface p-0 text-ink shadow-float backdrop:bg-deep/60 backdrop:backdrop-blur-sm"
         >
           <div class="relative grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)]">
             {/* Datos (izquierda en desktop; debajo de la galería en móvil), en verde oscuro */}
@@ -226,7 +226,7 @@ const grupos = flota.map((tipo, t) => ({
               </span>
               <h3
                 id={`ficha-${id}-titulo`}
-                class="mt-2 font-display text-[clamp(26px,2.8vw,34px)] leading-[1.1] font-extrabold text-white"
+                class="mt-2 font-display text-[clamp(26px,calc(2.8*var(--vw)),34px)] leading-[1.1] font-extrabold text-white"
               >
                 {modelo}
               </h3>
@@ -235,7 +235,7 @@ const grupos = flota.map((tipo, t) => ({
               </p>
 
               <p class="mt-6 flex items-end gap-3 border-y border-deep-line py-5">
-                <strong class="font-display text-[clamp(56px,6vw,72px)] leading-[0.85] font-extrabold tracking-[-0.05em] text-on-deep-accent">
+                <strong class="font-display text-[clamp(56px,calc(6*var(--vw)),72px)] leading-[0.85] font-extrabold tracking-[-0.05em] text-on-deep-accent">
                   {unidad.capacidad}
                 </strong>
                 <span class="pb-1 text-15 leading-tight">
@@ -293,7 +293,7 @@ const grupos = flota.map((tipo, t) => ({
 
             {/* Galería (derecha en desktop; arriba en móvil): la foto ocupa todo el alto y
                 las miniaturas van encima, abajo, sobre un degradado. */}
-            <div class="group/photo relative aspect-4/3 overflow-hidden bg-photo max-lg:order-first lg:aspect-auto lg:min-h-[min(36rem,calc(100dvh-4rem))]">
+            <div class="group/photo relative aspect-4/3 overflow-hidden bg-photo max-lg:order-first lg:aspect-auto lg:min-h-[min(36rem,calc(var(--screen-dh)-4rem))]">
               {vistasFlota.map((vista, v) => (
                 <PhotoPlaceholder
                   data-slide

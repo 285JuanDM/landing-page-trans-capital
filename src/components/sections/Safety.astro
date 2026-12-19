@@ -29,7 +29,7 @@ const { resolucion, fecha, entidad } = empresa.habilitacion;
   <div class="flex flex-col gap-gutter">
     <div class="flex flex-wrap gap-gutter" data-reveal-children>
       {/* Alto mínimo según la pantalla: la sección completa cabe sin scroll en laptops. */}
-      <article class="flex flex-[1.25_1_380px] lg:min-h-[clamp(220px,calc(100svh-480px),320px)] flex-col gap-3.5 rounded-panel-sm bg-deep p-card text-white">
+      <article class="flex flex-[1.25_1_380px] lg:min-h-[clamp(220px,calc(var(--screen-h)-480px),320px)] flex-col gap-3.5 rounded-panel-sm bg-deep p-card text-white">
         <div class="flex items-center gap-3.5">
           <span
             aria-hidden="true"
@@ -53,7 +53,7 @@ const { resolucion, fecha, entidad } = empresa.habilitacion;
         alt="Foto real de un conductor de la empresa"
         image={conductores.imagen}
         sizes="(min-width: 1024px) 55vw, 100vw"
-        class="min-h-64 flex-[1.35_1_460px] rounded-panel-sm lg:min-h-[clamp(220px,calc(100svh-480px),320px)]"
+        class="min-h-64 flex-[1.35_1_460px] rounded-panel-sm lg:min-h-[clamp(220px,calc(var(--screen-h)-480px),320px)]"
       >
         <article class="absolute right-gutter bottom-gutter left-gutter flex flex-col gap-1 rounded-card-sm bg-surface px-card py-5">
           <h3 class="font-display text-19 font-bold">{conductores.titulo}</h3>
