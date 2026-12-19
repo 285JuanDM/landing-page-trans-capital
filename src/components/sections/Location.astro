@@ -10,6 +10,7 @@ import Section from "@/components/ui/Section.astro";
 import SectionHeading from "@/components/ui/SectionHeading.astro";
 import Button from "@/components/ui/Button.astro";
 import logo from "@/assets/logo.svg?url";
+import logoBlanco from "@/assets/logo-blanco.svg?url";
 import { getEmpresa } from "@/lib/empresa";
 
 const empresa = await getEmpresa();
@@ -62,7 +63,21 @@ const mapTitle = `Mapa: ${direccion.lugar}, ${direccion.municipio}`;
     </noscript>
 
     <div class="relative z-10 flex w-full max-w-105 flex-col gap-4.5 rounded-card-lg bg-surface p-card shadow-float">
-      <img src={logo} alt={empresa.nombre} width="194" height="28" class="h-7 w-auto self-start" />
+      {/* Verde en claro; blanco en oscuro (solo uno se muestra, y solo ese se lee). */}
+      <img
+        src={logo}
+        alt={empresa.nombre}
+        width="194"
+        height="28"
+        class="h-7 w-auto self-start dark:hidden"
+      />
+      <img
+        src={logoBlanco}
+        alt={empresa.nombre}
+        width="194"
+        height="28"
+        class="hidden h-7 w-auto self-start dark:block"
+      />
       <!-- Cada grupo dt/dd es hijo directo del <dl> (requisito de HTML y de axe). -->
       <dl class="flex flex-wrap gap-x-8 gap-y-3.5">
         <div class="basis-full">

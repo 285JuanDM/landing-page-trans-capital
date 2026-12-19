@@ -10,6 +10,7 @@
 import { Icon } from "astro-icon/components";
 import Button from "@/components/ui/Button.astro";
 import logo from "@/assets/logo.svg?url";
+import logoBlanco from "@/assets/logo-blanco.svg?url";
 import { getEmpresa } from "@/lib/empresa";
 import { mainNav } from "@/lib/navigation";
 
@@ -28,7 +29,15 @@ const empresa = await getEmpresa();
   <div class="mx-auto max-w-site px-inset">
     <div class="nav-bar nav-row pointer-events-auto -mr-2 -ml-5 flex items-center justify-between gap-6 rounded-pill pr-1.75 pl-4.75">
       <a href="/#inicio" aria-label={`${empresa.nombre}, ir al inicio`} class="flex items-center">
-        <img src={logo} alt="" width="181" height="26" class="block h-6.5 w-auto" />
+        {/* Verde en claro; blanco en oscuro. */}
+        <img src={logo} alt="" width="181" height="26" class="block h-6.5 w-auto dark:hidden" />
+        <img
+          src={logoBlanco}
+          alt=""
+          width="181"
+          height="26"
+          class="hidden h-6.5 w-auto dark:block"
+        />
       </a>
 
       <nav aria-label="Principal" class="hidden gap-7 text-sm font-medium nav:flex">
